@@ -1,6 +1,6 @@
 # Hasil pemeriksaan
 
-Tanggal: 13 Desember 2026 (Asia/Jakarta).
+Pemeriksaan sumber: 13 Desember 2026. Verifikasi APK: 14 Desember 2026 (Asia/Jakarta).
 
 ## Lolos
 
@@ -15,10 +15,22 @@ Tanggal: 13 Desember 2026 (Asia/Jakarta).
 - `git diff --check`.
 - LICENSE sama dengan LICENSE upstream pada tag v0.5.0.
 
-## Belum diverifikasi
+## APK uji berhasil dibuat
 
-- Kompilasi Rust/Kotlin, build APK dan eksekusi workflow GitHub Actions.
-  Rust dan Java 17 belum tersedia pada PATH lingkungan pemeriksaan.
+- Kompilasi Rust/Kotlin dan build Android berhasil melalui GitHub Actions:
+  https://github.com/aliefneutron/muse-workspace/actions/runs/49122990988
+- APK universal diperkecil dengan menghapus simbol debug native, lalu di-align
+  dan ditandatangani ulang memakai kunci uji. Pemeriksaan signature v2/v3 dan
+  alignment 16 KiB berhasil:
+  https://github.com/aliefneutron/muse-workspace/actions/runs/49124442418
+- Ukuran APK uji: 139.656.256 byte (sekitar 140 MB).
+- Paket: com.aliefneutron.museworkspace, label: Muse Workspace, Android API 24+.
+- ABI: arm64-v8a, armeabi-v7a, x86, x86_64.
+- Checksum artifact dan APK hasil unduhan telah diverifikasi.
+- SHA-256 APK: a61f4d62b4155a54fdfa48140076929cd356f81c868782089d9b1cb9c8a5f826.
+- APK menggunakan kunci uji, bukan kunci distribusi pribadi Alief Neutron.
+
+## Belum diverifikasi
 - Login akun Muse asli, persistensi sesi setelah aplikasi ditutup/dibuka,
   pergantian dua akun pada perangkat, dan kompatibilitas WebView HP.
 - Lokasi IP Amerika dan rute satu VPN untuk seluruh trafik aplikasi.

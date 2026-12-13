@@ -89,5 +89,6 @@ tidak dipindahkan. Tidak berafiliasi dengan Meta atau pengembang Musenatix.
 
 ## Status validasi
 
-Lihat VALIDATION.md untuk hasil pemeriksaan pada paket ini. APK belum dinyatakan
-siap pakai sebelum build native dan pengujian di perangkat Android selesai.
+Build APK uji universal sudah berhasil. Lihat VALIDATION.md untuk tautan build,
+ukuran, checksum, serta batasan pemeriksaan. Login Muse dan perpindahan akun
+masih perlu diuji pada HP asli.

@@ -18,3 +18,7 @@ Konfigurasi JSON dicatat di sini: `package.json`, `package-lock.json`,
 `src-tauri/tauri.conf.json`. `index.html` diberi komentar perubahan.
 Lisensi Apache-2.0 asal tidak diganti. Kode upstream tidak diklaim sebagai
 karya asli Alief Neutron.
+
+APK uji diperkecil dengan scripts/compact-apk.py dan workflow compact-apk.yml.
+Simbol debug native dihapus; DEX, manifest, dan resource aplikasi diperiksa
+agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
