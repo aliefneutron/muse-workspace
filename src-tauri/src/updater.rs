@@ -1,3 +1,4 @@
+// Modified by Alief Neutron, 2026: disable upstream updates in this fork. Apache-2.0.
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -12,6 +13,8 @@ const GITHUB_LATEST_API_URL: &str =
   "https://api.github.com/repos/ldjx7/multi-agent-account-manager/releases/latest";
 const RELEASES_PAGE_URL: &str =
   "https://github.com/ldjx7/multi-agent-account-manager/releases";
+
+const FORK_UPDATES_ENABLED: bool = false;
 
 static UPDATE_IN_FLIGHT: AtomicBool = AtomicBool::new(false);
 
@@ -326,6 +329,16 @@ async fn fetch_text_with_status(
 }
 
 pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
+  if !FORK_UPDATES_ENABLED {
+    let version = app.package_info().version.to_string();
+    return Ok(UpdateCheckResult {
+      current_version: version.clone(), latest_version: version, has_update: false,
+      release_notes: "Muse Workspace: upstream automatic updates are disabled. Install updates from your own project.".into(),
+      pub_date: None, download_url: None, sha256: None, filename: None, size: None,
+      release_page_url: String::new(),
+    });
+  }
+
   let current_version = app.package_info().version.to_string();
   let platform_key = crate::platform::current_platform_name();
   let user_agent = format!("multi-agent-account-manager/{current_version}");
@@ -828,6 +841,9 @@ pub async fn download_and_install_update(
   app: &AppHandle,
   req: InstallUpdateRequest,
 ) -> Result<InstallUpdateOutcome, String> {
+  if !FORK_UPDATES_ENABLED {
+    return Err("Muse Workspace: automatic installation is disabled for this fork.".into());
+  }
   let validated_url = validate_download_url(&req.download_url)?;
   let _guard = UpdateLockGuard::try_acquire()?;
   let current_version = app.package_info().version.to_string();

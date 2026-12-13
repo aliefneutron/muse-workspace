@@ -1,3 +1,4 @@
+// Modified by Alief Neutron, 2026: Muse Workspace branding and separate application data. Apache-2.0.
 use crate::group_transport;
 use crate::group_transport::ResolvedMemberTransport;
 use crate::platform::{self, current_platform_name, ProxyTestResult};
@@ -34,7 +35,7 @@ use tokio::sync::Mutex;
 use url::Url;
 use uuid::Uuid;
 
-pub const APP_TITLE: &str = "叠号";
+pub const APP_TITLE: &str = "Muse Workspace";
 const MAX_GROUP_MEMBERS: usize = 30;
 const REVIEW_INLINE_CHAR_LIMIT: usize = 1200;
 const REVIEW_FALLBACK_CHAR_LIMIT: usize = 4500;
@@ -5362,7 +5363,7 @@ impl SessionManager {
     }
     let payload = AiReplyNotificationPayload {
       kind: "test".to_string(),
-      title: "叠号 · 通知测试".to_string(),
+      title: "Muse Workspace · 通知测试".to_string(),
       body: "AI 回复通知已启用".to_string(),
       provider_id: None,
       account_uuid: None,
@@ -5383,11 +5384,11 @@ impl SessionManager {
           perm = notif.request_permission().unwrap_or(PermissionState::Denied);
         }
         if perm != PermissionState::Granted {
-          return Err("系统通知权限未授予，请在系统设置中允许「叠号」发送通知".to_string());
+          return Err("系统通知权限未授予，请在系统设置中允许「Muse Workspace」发送通知".to_string());
         }
         notif
           .builder()
-          .title("叠号 · 通知测试")
+          .title("Muse Workspace · 通知测试")
           .body("AI 回复通知已启用")
           .show()
           .map_err(|e| format!("发送测试通知失败: {e}"))
@@ -9141,7 +9142,7 @@ impl SessionManager {
       return match tokio::time::timeout(std::time::Duration::from_secs(600), rx).await {
         Ok(Ok(res)) => res,
         Ok(Err(_)) => Err("Cue 登录回调等待被中断".to_string()),
-        Err(_) => Err("等待浏览器授权超过 10 分钟；若稍后在浏览器点击「打开叠号」，仍会自动完成写入".to_string()),
+        Err(_) => Err("等待浏览器授权超过 10 分钟；若稍后在浏览器点击「打开Muse Workspace」，仍会自动完成写入".to_string()),
       };
     }
 
@@ -9181,7 +9182,7 @@ impl SessionManager {
       return match tokio::time::timeout(std::time::Duration::from_secs(600), rx).await {
         Ok(Ok(res)) => res,
         Ok(Err(_)) => Err("Cue 登录回调等待被中断".to_string()),
-        Err(_) => Err("等待浏览器授权超过 10 分钟，请在完成登录后回到「叠号」或粘贴 Token".to_string()),
+        Err(_) => Err("等待浏览器授权超过 10 分钟，请在完成登录后回到「Muse Workspace」或粘贴 Token".to_string()),
       };
     }
 
@@ -10987,7 +10988,7 @@ impl SessionManager {
           let html = Self::format_dot_oauth_callback_html(
             false,
             "授权校验失败",
-            "回调缺少授权码或 state 不匹配，请返回「叠号」重新发起登录。",
+            "回调缺少授权码或 state 不匹配，请返回「Muse Workspace」重新发起登录。",
           );
           let resp = format!(
             "HTTP/1.1 400 Bad Request\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
@@ -11011,7 +11012,7 @@ impl SessionManager {
             let html = Self::format_dot_oauth_callback_html(
               true,
               "授权成功，可关闭此标签页",
-              "已完成 ChatGPT Dot 凭据同步，请返回「叠号」继续对话。",
+              "已完成 ChatGPT Dot 凭据同步，请返回「Muse Workspace」继续对话。",
             );
             let resp = format!(
               "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",

@@ -1,3 +1,4 @@
+// Modified by Alief Neutron, 2026: product label on all Android locales. Apache-2.0.
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 
 const source = new URL("../src-tauri/icons/android/", import.meta.url);

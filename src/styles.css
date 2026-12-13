@@ -10225,3 +10225,9 @@ body.wx-col-resizing * {
   color: #f87171;
   background: rgba(239, 68, 68, 0.16);
 }
+
+/* Modified by Alief Neutron, 2026. Apache-2.0: workspace attribution and VPN guide. */
+.workspace-notice { margin: 12px 0 18px; padding: 14px; border: 1px solid #7d96b84d; border-radius: 12px; line-height: 1.55; }
+.workspace-notice strong { display: block; }
+.workspace-notice p { margin: 8px 0; font-size: 13px; }
+.workspace-notice small { display: block; font-size: 11px; opacity: .75; }

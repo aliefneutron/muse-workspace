@@ -1,5 +1,5 @@
 {
-  "name": "multi-agent-account-manager",
+  "name": "muse-workspace",
   "private": true,
   "version": "0.5.0",
   "type": "module",
@@ -16,5 +16,7 @@
     "@tauri-apps/cli": "2.12.5",
     "typescript": "^5.7.3",
     "vite": "^6.2.0"
-  }
+  },
+  "author": "Alief Neutron",
+  "license": "Apache-2.0"
 }
