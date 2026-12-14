@@ -155,3 +155,9 @@
   background: var(--card-active); border-color: var(--card-active-border);
 }
 .wx-desktop .chat-user-avatar { background: var(--brand-action); color: #fff; }
+.btn.primary:hover, .icon-btn.primary:hover, .wx-pill-btn.primary:hover,
+.wx-mobile .btn.primary:hover, .wx-mobile .group-send-btn.primary:hover,
+.wx-desktop .group-send-btn:hover:not(:disabled) {
+  background: linear-gradient(110deg, #5c26ac, #7c2994); color: #fff;
+  border-color: var(--brand-action);
+}

@@ -20,4 +20,11 @@ class WorkspaceProtonPolicyTest {
             assertFalse(WorkspaceProtonPolicy.isCaptureOrigin(it))
         }
     }
+    @Test fun handlesMissingAndroidBlobFilenameWithoutTrustingOtherOrigins() {
+        assertEquals("muse.conf", WorkspaceProtonPolicy.downloadName("blob:https://account.protonvpn.com/123", "muse.conf"))
+        assertEquals("Proton.conf", WorkspaceProtonPolicy.downloadName("blob:https://account.protonvpn.com/123", "download.bin"))
+        assertEquals("Proton.conf", WorkspaceProtonPolicy.downloadName("data:text/plain;base64,AA==", "download.bin"))
+        assertNull(WorkspaceProtonPolicy.downloadName("blob:https://evil.test/123", "download.bin"))
+        assertNull(WorkspaceProtonPolicy.downloadName("https://account.protonvpn.com/app.apk", "app.apk"))
+    }
 }

@@ -129,7 +129,7 @@ class WorkspaceProtonActivity : AppCompatActivity() {
                     status.text = "Navigasi di luar halaman akun Proton dibatasi. Selesaikan login dan unduh konfigurasi dari Downloads."
                     return true
                 }
-                override fun onPageFinished(web: WebView, url: String) {
+                override fun onPageFinished(web: WebView, url: String?) {
                     if (!importing) status.text = "Halaman resmi Proton. Login → Downloads → WireGuard → Create → Download. File .conf langsung diimpor."
                 }
                 override fun onReceivedSslError(web: WebView, handler: SslErrorHandler, error: SslError) {
@@ -146,8 +146,10 @@ class WorkspaceProtonActivity : AppCompatActivity() {
             }
             view.setDownloadListener { url, _, disposition, mime, _ ->
                 if (!WorkspaceProtonPolicy.isCapturePage(view.url ?: "")) return@setDownloadListener
-                val name = runCatching { URLUtil.guessFileName(url, disposition, mime) }.getOrDefault("Proton.conf")
-                if (!name.endsWith(".conf", true)) {
+                if (url.length > 90000) { status.text = "Unduhan melebihi batas ukuran."; return@setDownloadListener }
+                val guessed = runCatching { URLUtil.guessFileName(url, disposition, mime) }.getOrDefault("")
+                val name = WorkspaceProtonPolicy.downloadName(url, guessed)
+                if (name == null) {
                     status.text = "Pilih Download pada konfigurasi WireGuard .conf, bukan installer atau OpenVPN."
                     return@setDownloadListener
                 }
@@ -213,7 +215,7 @@ class WorkspaceProtonActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        hook?.remove()
+        runCatching { hook?.remove() }
         browser?.let { view ->
             view.stopLoading()
             runCatching { WebViewCompat.removeWebMessageListener(view, "workspaceConfigBridge") }

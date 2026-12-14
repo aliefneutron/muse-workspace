@@ -20,4 +20,12 @@ internal object WorkspaceProtonPolicy {
         isCapturePage(raw) && uri.rawQuery == null && uri.rawFragment == null &&
             (uri.path.isNullOrEmpty() || uri.path == "/")
     } catch (_: Exception) { false }
+
+    fun downloadName(url: String, guessed: String): String? {
+        if (guessed.endsWith(".conf", true)) return guessed.take(120)
+        // Some Android WebViews omit a.download when reporting a blob download.
+        if (url.startsWith("blob:") && isCapturePage(url.removePrefix("blob:"))) return "Proton.conf"
+        if (url.length <= 90000 && Regex("^data:(text/plain|application/(octet-stream|x-wireguard-profile))[,;]", RegexOption.IGNORE_CASE).containsMatchIn(url)) return "Proton.conf"
+        return null
+    }
 }
