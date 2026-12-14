@@ -1,6 +1,5 @@
 {
   "default": "../../public/logos/app-logo-source.png",
   "bg_color": "#000000",
-  "android_fg": "../../public/logos/app-logo-source.png",
-  "android_fg_scale": 64
+  "android_fg": "android-foreground.svg"
 }
