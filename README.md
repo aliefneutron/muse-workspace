@@ -108,7 +108,7 @@ berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 ## Status validasi
 
 Build APK VPN uji 0.6.0 ARM64 dan enam unit test konfigurasi berhasil.
-Versi 0.6.1 mengganti ikon menjadi mata kelelawar; hasil build dicatat di VALIDATION.md.
+Versi 0.6.1 mengganti ikon memakai gambar kelelawar ungu neon pilihan pengguna; hasil build dicatat di VALIDATION.md.
 Lihat VALIDATION.md untuk tautan build, ukuran, checksum, serta batasan
 pemeriksaan. Koneksi VPN ke server dan akses regional Muse belum diverifikasi
 dengan konfigurasi pengguna pada HP.

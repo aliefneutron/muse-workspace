@@ -15,7 +15,7 @@ if (!source.includes('WORKSPACE_DEBUG_KEYSTORE')) {
   source += `
 // Explicit test key; the workflow backs it up encrypted for local recovery.
 System.getenv("WORKSPACE_DEBUG_KEYSTORE")?.let { keyPath ->
-    android.signingConfigs.getByName("debug") {
+    android.signingConfigs.getByName("debug").apply {
         storeFile = file(keyPath)
         storePassword = "android"
         keyAlias = "androiddebugkey"

@@ -1998,8 +1998,8 @@ async function openCommunityModal(force = false): Promise<void> {
 }
 
 // Modified by Alief Neutron: use the same bat-eyes asset as the launcher.
-function renderAppLogoSvg(className: string): string {
-  return `<img class="${className}" src="/logos/app-logo.svg" alt="${APP_NAME}" />`;
+function renderAppLogo(className: string): string {
+  return `<img class="${className}" src="/logos/app-logo.png" alt="${APP_NAME}" />`;
 }
 
 function renderDesktopLeftRail(state: ManagerSnapshot): string {
@@ -2017,7 +2017,7 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
     <aside class="wx-rail" data-wx-drag="1">
       <div class="wx-rail-drag-spacer" data-wx-drag="1"></div>
       <div class="wx-rail-brand" data-wx-drag="1" title="${tHtml("叠号 · AI 助手多账号工作台")}">
-        ${renderAppLogoSvg("wx-rail-brand-img")}
+        ${renderAppLogo("wx-rail-brand-img")}
       </div>
       <nav class="wx-rail-nav" aria-label="${tHtml("主导航")}">
         <button class="wx-rail-btn ${desktopTab === "chats" ? "active" : ""}" data-desktop-tab="chats" title="${tHtml("消息与对话")}" type="button">
@@ -6755,7 +6755,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
     <div class="mobile-im-scroll">
       <div class="me-scroll-content">
         <div class="me-profile-card">
-          ${renderAppLogoSvg("me-profile-logo")}
+          ${renderAppLogo("me-profile-logo")}
           <div class="me-profile-meta">
             <div class="me-profile-name">${APP_NAME}</div>
             <div class="me-profile-sub">${tHtml("{0} 个账号 · {1} 个群聊 · {2} 个 API/CLI", state.accounts.length, state.groupChats.length, extCount)}</div>
