@@ -47,3 +47,14 @@ agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
   dekripsi disimpan lokal di luar repo.
 - Paket `com.aliefneutron.museworkspace.wgtest.bateyes` dipasang berdampingan
   dengan 0.6.0 yang kunci ujinya tidak disimpan. Data akun tidak dipindahkan otomatis.
+
+## Logo latar terang 0.6.2
+
+- Gambar referensi baru pengguna disimpan di `design/logo-reference.jpeg`.
+  Latar hitam diganti menjadi lavender sangat terang melalui imagegen;
+  gambar hasil edit menjadi sumber ikon dan logo aplikasi.
+- Warna latar adaptive icon Android dan ikon iOS menjadi `#F4F1FF`.
+- Petunjuk mendapatkan konfigurasi WireGuard dan tombol menuju akun Proton
+  ditambahkan pada layar VPN.
+- APK akhir ditandatangani ulang lokal dengan kunci 0.6.1 yang telah dicadangkan,
+  agar dapat memperbarui APK neon 0.6.1 dengan paket yang sama.

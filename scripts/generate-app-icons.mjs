@@ -1,5 +1,5 @@
 // Copyright 2026 Alief Neutron. Licensed under Apache-2.0.
-// Preserve the user-supplied source; generate square icons without cropping wings.
+// Use the approved logo source; generate square icons without cropping wings.
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -102,6 +103,11 @@ class WorkspaceVpnActivity : AppCompatActivity() {
         }
         text("VPN di Muse Workspace", 23f)
         text("Impor konfigurasi WireGuard resmi dari akun Proton VPN milikmu. Aplikasi ini adalah klien mandiri dan tidak berafiliasi dengan Proton.")
+        text("Cara mendapat file .conf: login ke akun Proton → Downloads → WireGuard configuration. Beri nama, pilih platform Android dan server United States yang tersedia untuk paketmu, lalu Create → Download. Simpan file di HP ini; jangan bagikan karena berisi private key.")
+        button("Buka akun Proton VPN") {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://account.protonvpn.com"))) }
+                .onFailure { WorkspaceVpnRuntime.failure = "Browser tidak dapat dibuka. Buka account.protonvpn.com melalui browser HP."; refresh() }
+        }
         labelView = text(label)
         statusView = text(WorkspaceVpnRuntime.status)
         ipView = text(WorkspaceVpnRuntime.ipResult)
