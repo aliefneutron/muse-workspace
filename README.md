@@ -5,13 +5,15 @@ Modifikasi dari [Multi-Agent Account Manager v0.5.0](https://github.com/ldjx7/mu
 
 ## Fitur
 
+- Tema terang/gelap mengikuti palet logo, dengan pilihan Terang/Gelap/Sistem di Saya.
+- Kredit Created by Alief Neutron dan tab Account dengan ikon kartu akun.
 - Profil WebView terpisah untuk setiap akun Muse; tidak perlu logout saat berganti akun.
 - Fitur akun, chat, grup, dan kolaborasi dari proyek asal tetap tersedia.
 - Bahasa Indonesia untuk menu umum, dengan fallback bahasa Inggris untuk fitur lanjutan.
 - VPN WireGuard terintegrasi: impor `.conf`, hubungkan/putuskan, cek IP dan negara.
 - Nama aplikasi `Muse Workspace`, pemilik perubahan `Alief Neutron`.
 - APK VPN uji memakai ID `com.aliefneutron.museworkspace.wgtest.bateyes` dan nama
-  `Muse Workspace VPN Uji`, sehingga dapat dipasang berdampingan dengan APK lama.
+  `Muse Workspace`, sehingga dapat dipasang berdampingan dengan APK lama 0.5.0/0.6.0.
 - Pembaruan otomatis dari repo asal dinonaktifkan agar fork tidak tertimpa.
 
 Aplikasi ini menggunakan Tauri 2 dan Android WebView, bukan Electron. Electron
@@ -106,6 +108,10 @@ Integrasi memakai library resmi `com.wireguard.android:tunnel:1.0.20260102`
 berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 
 ## Status validasi
+
+Versi 0.6.3 memperbarui nama launcher, kredit, tab Account, dan tema. Pergantian
+tema serta persistensi pilihan diuji pada pratinjau lokal dengan bridge simulasi.
+Build Android dan unit test lulus. Impor konfigurasi VPN masih manual.
 
 Versi 0.6.2 memakai logo baru dengan latar lavender terang dan panduan unduh
 konfigurasi Proton pada layar VPN. APK lokal 0.6.2 ditandatangani dengan kunci

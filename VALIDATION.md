@@ -1,5 +1,27 @@
 # Hasil pemeriksaan
 
+## Nama, kredit, Account, tema terang/gelap 0.6.3 — 14 Desember 2026
+
+- Sumber build `7115819d09122c62c3c3cff7564f142627867e3f` berhasil:
+  https://github.com/aliefneutron/muse-workspace/actions/runs/49292865992
+- TypeScript/Vite, kompilasi Rust/Kotlin/APK dan enam unit test konfigurasi lulus.
+- Browser lokal memakai bundel produksi yang sama dengan bridge native simulasi
+  dan data kosong. Pilihan Terang/Gelap diuji melalui tombol, palet latar berubah
+  sesuai mode, pilihan Gelap bertahan setelah reload. Tab Account dan ikon kartu
+  akun serta Created by Alief Neutron terverifikasi pada DOM dan screenshot.
+- Ini pemeriksaan antarmuka; bukan pengujian akun/VPN asli di browser.
+- Nama launcher hasil aapt adalah Muse Workspace, versionCode 6003 (0.6.3),
+  paket tetap `com.aliefneutron.museworkspace.wgtest.bateyes`, ABI arm64-v8a.
+- APK akhir memakai keystore 0.6.1; signature dan alignment 16 KiB lulus.
+- Sertifikat: `c0e700498feebc13458129c9bb31a1eb66cf73f00473a771a01622e547530953`.
+- Berkas: `Muse-Workspace-0.6.3-arm64-test.apk`, 72.735.893 byte.
+- SHA-256 akhir: `94ef93e31ad90cfa3d477234e3b5f9d5fd9cc79e061c29c392087f5f63b8d0b9`.
+- Kredit pembuat dan preferensi tema native ditemukan di DEX; bundel aplikasi
+  native berubah dari 0.6.2. Checksum artifact CI diverifikasi sebelum signing ulang.
+- HP tidak terdeteksi lewat ADB; instalasi, tampilan native VPN, serta tunnel/IP
+  belum diuji ulang di perangkat. Pendaftaran Proton dan impor unduhan otomatis
+  belum termasuk; impor `.conf` tetap manual.
+
 ## Logo latar terang dan panduan Proton 0.6.2 — 14 Desember 2026
 
 - Gambar referensi pengguna disimpan di `design/logo-reference.jpeg`; imagegen
