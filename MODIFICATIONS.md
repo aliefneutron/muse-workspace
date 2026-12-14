@@ -80,3 +80,8 @@ agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
 - Jembatan unduhan dibatasi ke main frame origin HTTPS akun Proton VPN yang tepat;
   tidak membaca form login atau mengirim private key melalui IPC Tauri.
 - Pengujian mekanisme unduhan JavaScript dan kebijakan origin native ditambahkan.
+- Portal Webshare terpisah di pengaturan proxy akun: Copy URL pada Proxy List
+  mengisi draft proxy, termasuk pemilihan satu proxy dari daftar kecil. Pengguna
+  tetap menekan Simpan; kredensial dikirim hanya ke pengelola lokal pemanggil.
+- Clipboard proxy diberi penanda sensitif Android. Salinan email/password/OTP
+  biasa tidak diteruskan melalui pengait Webshare.

@@ -2,6 +2,11 @@
 package com.ldjx.accountmanager
 
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.os.PersistableBundle
+import androidx.appcompat.app.AlertDialog
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
@@ -34,11 +39,20 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
 /** Independent Proton session. Only same-origin, main-frame config downloads enter the store. */
-class WorkspaceProtonActivity : AppCompatActivity() {
+open class WorkspaceProtonActivity : AppCompatActivity() {
+    protected open val webshare = false
+    private val portalOrigin get() = if (webshare) WorkspaceWebsharePolicy.ORIGIN else WorkspaceProtonPolicy.ORIGIN
+    private val portalHome get() = if (webshare) WorkspaceWebsharePolicy.ORIGIN else WorkspaceProtonPolicy.DOWNLOADS
+    private fun capturePage(url: String) = if (webshare) WorkspaceWebsharePolicy.isPage(url) else WorkspaceProtonPolicy.isCapturePage(url)
+    private fun accountPage(url: String) = if (webshare) WorkspaceWebsharePolicy.isPage(url) else WorkspaceProtonPolicy.isAccountPage(url)
+    private fun captureOrigin(url: String) = if (webshare) WorkspaceWebsharePolicy.isOrigin(url) else WorkspaceProtonPolicy.isCaptureOrigin(url)
+
     private var browser: WebView? = null
     private var hook: ScriptHandler? = null
     private lateinit var status: TextView
     private var importing = false
+    private var proxyChooserShowing = false
+    private val portalLabel get() = if (webshare) "Webshare" else "Proton"
     private val navigation = mutableListOf<Button>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,7 +61,7 @@ class WorkspaceProtonActivity : AppCompatActivity() {
         setTheme(androidx.appcompat.R.style.Theme_AppCompat_DayNight_NoActionBar)
         delegate.localNightMode = if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
         super.onCreate(savedInstanceState)
-        title = "Proton · Muse Workspace"
+        title = if (webshare) "Webshare · Muse Workspace" else "Proton · Muse Workspace"
         val bg = Color.parseColor(if (dark) "#130F1D" else "#F7F3FC")
         val fg = Color.parseColor(if (dark) "#F5EFFF" else "#241A37")
         window.statusBarColor = bg
@@ -56,7 +70,7 @@ class WorkspaceProtonActivity : AppCompatActivity() {
         val pad = (8 * resources.displayMetrics.density).toInt()
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
         val heading = TextView(this).apply {
-            text = "Proton VPN · Muse Workspace"; textSize = 18f; setTextColor(fg)
+            text = if (webshare) "Webshare · Muse Workspace" else "Proton VPN · Muse Workspace"; textSize = 18f; setTextColor(fg)
             setPadding(pad, pad, pad, 0)
         }
         root.addView(heading)
@@ -75,9 +89,13 @@ class WorkspaceProtonActivity : AppCompatActivity() {
             }
             root.addView(line)
         }
-        row("Login / Konfigurasi" to { browser?.loadUrl(WorkspaceProtonPolicy.DOWNLOADS) },
+        if (webshare) row("Dashboard / Proxy List" to { browser?.loadUrl(portalHome) })
+        else row("Login / Konfigurasi" to { browser?.loadUrl(portalHome) },
             "Daftar Gratis" to { browser?.loadUrl(WorkspaceProtonPolicy.SIGNUP) })
-        row("Kembali" to { goBack() }, "Selesai" to { finish() })
+        row("Kembali" to { goBack() }, "Browser luar" to {
+            status.text = "Untuk browser luar, gunakan impor file atau tempel proxy secara manual setelah selesai."
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(portalHome))) }
+        }, "Selesai" to { finish() })
         val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
         root.addView(progress, LinearLayout.LayoutParams(-1, 3 * pad / 4))
         setContentView(root)
@@ -92,8 +110,9 @@ class WorkspaceProtonActivity : AppCompatActivity() {
         try {
             val view = WebView(this)
             browser = view
-            WebViewCompat.setProfile(view, "workspace-proton-vpn")
-            check(WebViewCompat.getProfile(view).name == "workspace-proton-vpn")
+            val profile = if (webshare) "workspace-webshare-proxy" else "workspace-proton-vpn"
+            WebViewCompat.setProfile(view, profile)
+            check(WebViewCompat.getProfile(view).name == profile)
             WebViewCompat.getProfile(view).cookieManager.apply {
                 setAcceptCookie(true)
                 setAcceptThirdPartyCookies(view, true)
@@ -109,35 +128,35 @@ class WorkspaceProtonActivity : AppCompatActivity() {
                 useWideViewPort = true
                 loadWithOverviewMode = true
             }
-            WebViewCompat.addWebMessageListener(view, "workspaceConfigBridge", setOf(WorkspaceProtonPolicy.ORIGIN)) {
+            WebViewCompat.addWebMessageListener(view, "workspaceConfigBridge", setOf(portalOrigin)) {
                 web, message, source, mainFrame, _ ->
-                if (mainFrame && WorkspaceProtonPolicy.isCaptureOrigin(source.toString()) &&
-                    WorkspaceProtonPolicy.isCapturePage(web.url ?: "") && message.type == WebMessageCompat.TYPE_STRING) {
-                    handleMessage(message.data)
+                if (mainFrame && captureOrigin(source.toString()) &&
+                    capturePage(web.url ?: "") && message.type == WebMessageCompat.TYPE_STRING) {
+                    if (webshare) handleWebshareMessage(message.data) else handleMessage(message.data)
                 }
             }
-            val script = assets.open("workspace-proton-download.js").bufferedReader().use { it.readText() }
-            hook = WebViewCompat.addDocumentStartJavaScript(view, script, setOf(WorkspaceProtonPolicy.ORIGIN))
+            val script = assets.open(if (webshare) "workspace-webshare-copy.js" else "workspace-proton-download.js").bufferedReader().use { it.readText() }
+            hook = WebViewCompat.addDocumentStartJavaScript(view, script, setOf(portalOrigin))
             view.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(web: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return false
-                    if (WorkspaceProtonPolicy.isAccountPage(request.url.toString())) return false
-                    if (request.url.scheme == "https" && request.url.host in setOf("proton.me", "www.proton.me", "protonvpn.com", "www.protonvpn.com")) {
+                    if (accountPage(request.url.toString())) return false
+                    if (request.url.scheme == "https" && request.url.host in setOf("proton.me", "www.proton.me", "protonvpn.com", "www.protonvpn.com", "webshare.io", "www.webshare.io")) {
                         runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
                         return true
                     }
-                    status.text = "Navigasi di luar halaman akun Proton dibatasi. Selesaikan login dan unduh konfigurasi dari Downloads."
+                    status.text = "Navigasi di luar akun $portalLabel dibatasi. Gunakan Browser luar jika diperlukan."
                     return true
                 }
                 override fun onPageFinished(web: WebView, url: String?) {
-                    if (!importing) status.text = "Halaman resmi Proton. Login → Downloads → WireGuard → Create → Download. File .conf langsung diimpor."
+                    if (!importing) status.text = if (webshare) "Halaman resmi Webshare. Pilih Proxy List → Copy URL HTTP/SOCKS5. URL masuk otomatis ke pengaturan akun; tekan Simpan untuk memakai." else "Halaman resmi Proton. Login → Downloads → WireGuard → Create → Download. File .conf langsung diimpor."
                 }
                 override fun onReceivedSslError(web: WebView, handler: SslErrorHandler, error: SslError) {
                     handler.cancel()
                     status.text = "Sertifikat halaman tidak valid. Periksa tanggal HP dan jaringan, lalu coba lagi."
                 }
                 override fun onReceivedError(web: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (request.isForMainFrame) status.text = "Halaman Proton gagal dimuat. Periksa internet lalu buka Login / Konfigurasi lagi."
+                    if (request.isForMainFrame) status.text = "Halaman $portalLabel gagal dimuat. Periksa internet lalu buka dashboard lagi."
                 }
             }
             view.webChromeClient = object : WebChromeClient() {
@@ -145,7 +164,8 @@ class WorkspaceProtonActivity : AppCompatActivity() {
                 override fun onPermissionRequest(request: PermissionRequest) { request.deny() }
             }
             view.setDownloadListener { url, _, disposition, mime, _ ->
-                if (!WorkspaceProtonPolicy.isCapturePage(view.url ?: "")) return@setDownloadListener
+                if (webshare) { status.text = "Gunakan Copy URL pada Proxy List untuk mengisi proxy akun."; return@setDownloadListener }
+                if (!capturePage(view.url ?: "")) return@setDownloadListener
                 if (url.length > 90000) { status.text = "Unduhan melebihi batas ukuran."; return@setDownloadListener }
                 val guessed = runCatching { URLUtil.guessFileName(url, disposition, mime) }.getOrDefault("")
                 val name = WorkspaceProtonPolicy.downloadName(url, guessed)
@@ -158,11 +178,38 @@ class WorkspaceProtonActivity : AppCompatActivity() {
                 view.evaluateJavascript("window.__workspaceCaptureDownload && window.__workspaceCaptureDownload($safeUrl, $safeName);", null)
             }
             root.addView(view, LinearLayout.LayoutParams(-1, 0, 1f))
-            status.text = "Login akun Proton yang sudah ada, atau pilih Daftar Gratis."
-            view.loadUrl(WorkspaceProtonPolicy.DOWNLOADS)
+            status.text = if (webshare) "Login Webshare, pilih Proxy List dan Copy URL proxy. Pembelian paket tetap dilakukan sendiri." else "Login akun Proton yang sudah ada, atau pilih Daftar Gratis."
+            view.loadUrl(portalHome)
         } catch (_: Exception) {
-            status.text = "Browser Proton tidak dapat disiapkan. Perbarui Android System WebView dan coba lagi."
+            status.text = "Browser $portalLabel tidak dapat disiapkan. Perbarui Android System WebView dan coba lagi."
         }
+    }
+
+    private fun handleWebshareMessage(raw: String?) {
+        if (raw == null || raw.length > 20000 || importing || proxyChooserShowing) return
+        try {
+            val payload = JSONObject(raw)
+            if (payload.optString("kind") != "proxy") return
+            val urls = WorkspaceWebsharePolicy.proxies(payload.getString("text"))
+            if (urls.size == 1) completeWebshare(urls[0])
+            else {
+                proxyChooserShowing = true
+                AlertDialog.Builder(this).setTitle("Pilih proxy untuk akun ini")
+                    .setItems(urls.map { value -> val uri = java.net.URI(value); "${uri.host}:${uri.port}" }.toTypedArray()) { _, index -> completeWebshare(urls[index]) }
+                    .setNegativeButton("Batal", null)
+                    .setOnDismissListener { proxyChooserShowing = false }.show()
+            }
+        } catch (_: Exception) {
+            status.text = "URL proxy tidak valid. Pilih Copy URL HTTP/SOCKS5, bukan username atau password saja. Maksimum 20 proxy."
+        }
+    }
+
+    private fun completeWebshare(url: String) {
+        val clip = ClipData.newPlainText("Proxy Webshare", url)
+        clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        runCatching { getSystemService(ClipboardManager::class.java).setPrimaryClip(clip) }
+        WorkspaceWebshareBridge.complete(url)
+        finish()
     }
 
     private fun handleMessage(raw: String?) {
@@ -223,6 +270,7 @@ class WorkspaceProtonActivity : AppCompatActivity() {
             view.destroy()
         }
         browser = null
+        if (webshare) WorkspaceWebshareBridge.complete(null)
         super.onDestroy()
     }
 }

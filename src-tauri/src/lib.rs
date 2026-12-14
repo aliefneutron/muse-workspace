@@ -47,6 +47,16 @@ async fn open_workspace_vpn(app: AppHandle, webview: tauri::Webview, effective_d
   { let _ = (app, effective_dark); Err("VPN terintegrasi tersedia pada Android".into()) }
 }
 
+// Only the trusted local manager receives copied proxy credentials.
+#[tauri::command]
+async fn open_workspace_webshare(app: AppHandle, webview: tauri::Webview, effective_dark: bool) -> Result<serde_json::Value, String> {
+  if webview.label() != "manager" { return Err("Webshare hanya dapat dibuka dari pengelola akun".into()); }
+  #[cfg(target_os = "android")]
+  { tauri_plugin_account_session::open_workspace_webshare(&app, effective_dark).await }
+  #[cfg(not(target_os = "android"))]
+  { let _ = (app, effective_dark); Err("Webshare terintegrasi tersedia pada Android".into()) }
+}
+
 #[cfg(desktop)]
 struct TrayItems {
   toggle: tauri::menu::MenuItem<tauri::Wry>,
@@ -1987,6 +1997,7 @@ pub fn run() {
       set_app_theme,
       set_app_language,
       open_workspace_vpn,
+      open_workspace_webshare,
       open_official_site,
       resolve_uuid_conflict,
       dismiss_notice,

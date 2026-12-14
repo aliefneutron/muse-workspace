@@ -66,6 +66,7 @@
     "allow-set-app-theme",
     "allow-set-app-language",
     "allow-open-workspace-vpn",
+    "allow-open-workspace-webshare",
     "allow-open-official-site",
     "allow-resolve-uuid-conflict",
     "allow-dismiss-notice",

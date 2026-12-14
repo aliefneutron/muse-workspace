@@ -22,6 +22,13 @@ pub async fn open_workspace_vpn(app: &AppHandle, dark: bool) -> Result<(), Strin
   ).await.map(|_| ()).map_err(|_| "Layar VPN tidak dapat dibuka".to_string())
 }
 
+#[cfg(target_os = "android")]
+pub async fn open_workspace_webshare(app: &AppHandle, dark: bool) -> Result<serde_json::Value, String> {
+  let bridge = app.state::<MobileSessionBridge<tauri::Wry>>();
+  bridge.0.run_mobile_plugin_async("openWorkspaceWebshare", serde_json::json!({"dark": dark}))
+    .await.map_err(|_| "Webshare tidak dapat dibuka".to_string())
+}
+
 #[cfg(mobile)]
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

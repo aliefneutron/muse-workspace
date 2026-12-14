@@ -46,6 +46,7 @@ import type {
 } from "./types";
 
 type AccountDraft = {
+  webshareOpening?: boolean;
   draft: string;
   proxyDraft: string;
   proxyViaRelayDraft?: boolean;
@@ -4895,6 +4896,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                     <input id="modal-proxy-input" class="modal-input" maxlength="512" placeholder="${tHtml("http://127.0.0.1:7890 或 socks5://user:pass@ip:port")}" value="${escapeHtml(modal.proxyDraft)}" autocomplete="off" spellcheck="false" ${saving ? "disabled" : ""} />
                     <button id="proxy-test-btn" class="btn mini-test-btn" type="button" ${saving || proxyTesting ? "disabled" : ""}>${proxyTesting ? t("探测中...") : t("测速查IP")}</button>
                   </div>
+                  ${state.platform === "android" ? `<button id="webshare-copy-proxy-btn" class="btn" type="button" ${saving || accountModal.webshareOpening ? "disabled" : ""}>${accountModal.webshareOpening ? "Membuka Webshare…" : "Webshare · Proxy List → Copy URL"}</button><p class="modal-desc">Pilih proxy pada dashboard Webshare. Copy URL akan mengisi kolom proxy akun ini; tekan Simpan untuk memakainya.</p>` : ""}
                   ${
                     !isMobilePlatform(state.platform)
                       ? `
@@ -10699,6 +10701,28 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       const mode = button.dataset.themeMode;
       if (mode === "light" || mode === "dark" || mode === "system") setThemeMode(mode);
     });
+  });
+
+  document.querySelector("#webshare-copy-proxy-btn")?.addEventListener("click", async () => {
+    if ((modal.kind !== "add" && modal.kind !== "rename") || modal.webshareOpening) return;
+    const target = modal;
+    target.webshareOpening = true;
+    render();
+    try {
+      const result = await invoke<{proxyUrl: string | null}>("open_workspace_webshare", {effectiveDark: effectiveTheme() === "dark"});
+      if (modal === target && result.proxyUrl) {
+        target.proxyDraft = result.proxyUrl;
+        target.proxyPoolIdDraft = "";
+        target.proxyPoolNodeIdDraft = "";
+        target.proxyViaRelayDraft = false;
+        target.error = undefined;
+      }
+    } catch {
+      if (modal === target) target.error = "Webshare tidak dapat dibuka. Coba lagi dari pengaturan proxy akun.";
+    } finally {
+      target.webshareOpening = false;
+      if (modal === target) render();
+    }
   });
 
   document.querySelector("#workspace-vpn-btn")?.addEventListener("click", async () => {

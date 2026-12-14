@@ -160,6 +160,23 @@ class AccountSessionPlugin(private val activity: Activity) : Plugin(activity) {
             invoke.resolve(JSObject())
         }
     }
+    @Command
+    fun openWorkspaceWebshare(invoke: Invoke) {
+        val args = invoke.parseArgs(WorkspaceVpnThemeArgs::class.java)
+        activity.runOnUiThread {
+            var registered = false
+            try {
+                WorkspaceWebshareBridge.begin { proxy ->
+                    invoke.resolve(JSObject().apply { put("proxyUrl", proxy ?: org.json.JSONObject.NULL) })
+                }
+                registered = true
+                activity.getSharedPreferences("workspace_ui", 0).edit().putBoolean("dark", args.dark).apply()
+                activity.startActivity(Intent(activity, WorkspaceWebshareActivity::class.java))
+            } catch (_: Exception) {
+                if (registered) WorkspaceWebshareBridge.complete(null) else invoke.reject("Webshare sedang dibuka.")
+            }
+        }
+    }
     @Volatile
     private var lastDownloadedUrl: String? = null
 

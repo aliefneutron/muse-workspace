@@ -105,3 +105,45 @@ test('data URL config downloads also import', async () => {
   await h.sandbox.__workspaceCaptureDownload(`data:text/plain;base64,${Buffer.from(wg).toString('base64')}`, 'muse.conf');
   assert.equal(h.messages[0].kind, 'wireguard');
 });
+
+const webshareScript = readFileSync(new URL('../src-tauri/plugins/account-session/android/src/main/assets/workspace-webshare-copy.js', import.meta.url), 'utf8');
+function webshareHarness(origin = 'https://dashboard.webshare.io') {
+  const messages = [], ordinary = [], events = {};
+  let selection = '';
+  const sandbox = {
+    location: {origin}, navigator: {clipboard: {writeText: async text => { ordinary.push(text); }}},
+    workspaceConfigBridge: {postMessage: raw => messages.push(JSON.parse(raw))}, queueMicrotask,
+    getSelection: () => ({toString: () => selection}),
+    document: {execCommand: () => true, addEventListener: (name, fn) => {events[name] = fn;}},
+  };
+  sandbox.window = sandbox; sandbox.top = sandbox;
+  vm.runInNewContext(webshareScript, sandbox);
+  return {sandbox, messages, ordinary, events, select: text => {selection = text;}};
+}
+test('Webshare Copy URL returns the proxy to the app', async () => {
+  const h = webshareHarness(); const proxy = 'http://test-user:test-only@203.0.113.10:8080';
+  await h.sandbox.navigator.clipboard.writeText(proxy);
+  assert.deepEqual(h.messages, [{kind: 'proxy', text: proxy}]);
+  assert.equal(h.ordinary.length, 0);
+});
+test('Webshare hook leaves ordinary password, email and OTP copying alone', async () => {
+  const h = webshareHarness();
+  for (const value of ['test-password-only', 'user@example.test', '123456']) await h.sandbox.navigator.clipboard.writeText(value);
+  assert.equal(h.messages.length, 0); assert.equal(h.ordinary.length, 3);
+});
+test('legacy Webshare copy-to-clipboard selection is captured', () => {
+  const h = webshareHarness(); h.select('203.0.113.10:8080:test-user:test-only');
+  h.sandbox.document.execCommand('copy');
+  assert.equal(h.messages[0].kind, 'proxy');
+});
+test('Webshare copy listener rejects another website origin', async () => {
+  const h = webshareHarness('https://evil.test');
+  await h.sandbox.navigator.clipboard.writeText('http://203.0.113.10:8080');
+  assert.equal(h.messages.length, 0); assert.equal(h.ordinary.length, 1);
+});
+test('Webshare duplicate copy paths produce one result', async () => {
+  const h = webshareHarness(); const value = 'http://203.0.113.10:8080';
+  await h.sandbox.navigator.clipboard.writeText(value);
+  h.select(value); h.sandbox.document.execCommand('copy');
+  assert.equal(h.messages.length, 1);
+});

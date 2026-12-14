@@ -58,6 +58,7 @@ const APP_COMMANDS: &[&str] = &[
   "set_app_theme",
   "set_app_language",
   "open_workspace_vpn",
+  "open_workspace_webshare",
   "open_official_site",
   "resolve_uuid_conflict",
   "dismiss_notice",
