@@ -1,5 +1,30 @@
 # Hasil pemeriksaan
 
+## Logo kelelawar ungu neon 0.6.1 — 14 Desember 2026
+
+- Logo memakai PNG yang diberikan pengguna, disalin tanpa perubahan ke
+  `public/logos/app-logo-source.png`. Ikon persegi memakai contain; gambar
+  foreground adaptif menjaga proporsi dan seluruh sayap dalam masker lingkaran.
+- Sumber build: `30da6a28bcbfb87b5fe54f13f95a41017165bd08`.
+- Build Rust/Kotlin/APK dan enam unit test berhasil:
+  https://github.com/aliefneutron/muse-workspace/actions/runs/49218842617
+- APK: `Muse-Workspace-Neon-Bat-0.6.1-arm64-test.apk`, 72.116.434 byte.
+- SHA-256: `9f0dc2b1cd0f8836a8d7ff89945074a956f1cb761452826c156547853373c585`.
+- Paket `com.aliefneutron.museworkspace.wgtest.bateyes`, versi 0.6.1 (6001),
+  label Muse Workspace VPN Uji, ABI arm64-v8a.
+- Checksum archive artifact dan APK, signature v2, serta alignment 16 KiB lulus.
+- Seluruh 15 PNG launcher di dalam APK cocok piksel demi piksel dengan aset
+  sumber pada lima kepadatan layar, termasuk foreground adaptif.
+- Sumber logo asli cocok SHA-256 dengan gambar pengguna. PNG menu Saya dan
+  favicon berbentuk persegi; tidak meregangkan gambar persegi panjang.
+- Cadangan kunci debug terenkripsi berhasil didekripsi lokal. Sertifikat
+  cadangan cocok dengan signer APK:
+  `c0e700498feebc13458129c9bb31a1eb66cf73f00473a771a01622e547530953`.
+- Kunci privat dan keystore tidak dimasukkan ke repo atau paket sumber.
+- APK dipasang berdampingan dengan versi sebelumnya; akun lama tidak
+  dipindahkan otomatis. HP tidak terdeteksi melalui ADB, sehingga tampilan
+  launcher dan koneksi VPN belum diuji ulang pada perangkat.
+
 ## WireGuard 0.6.0 — 14 Desember 2026
 
 - Sumber build: `067be50978e7817473b3383af134d897bbffcf1f`.
