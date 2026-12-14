@@ -6769,7 +6769,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
           <button id="workspace-vpn-btn" class="me-cell" type="button">
             <span class="me-cell-icon">${ICON_PROXY_STATUS}</span>
             <span class="me-cell-main"><span class="me-cell-label">VPN WireGuard</span>
-            <span class="me-cell-sub">Impor Proton .conf · Hubungkan · Cek IP</span></span>
+            <span class="me-cell-sub">Login Proton · Sinkron otomatis · Cek IP</span></span>
             <span class="me-cell-arrow">›</span>
           </button></div>` : ""}
         <div class="me-section-title">${tHtml("账号与协作")}</div>

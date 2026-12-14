@@ -68,3 +68,15 @@ agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
 - Palet lavender/cyan/ungu/magenta tersedia untuk tema terang dan gelap;
   tombol Terang/Gelap/Sistem di menu Saya menyimpan pilihan pengguna.
 - Layar VPN mengikuti tema yang dipilih ketika dibuka dari pengelola akun.
+
+## Proton Sync 0.6.4
+
+- Browser Proton native di dalam aplikasi: login/pendaftaran Free dan halaman
+  Downloads resmi dengan profil WebView terpisah dari slot Muse.
+- Unduhan `.conf` melalui blob, HTTPS satu origin, atau data URL ditangkap,
+  dibatasi ukurannya, divalidasi sebagai WireGuard dan disimpan terenkripsi.
+- Setelah berhasil, kembali otomatis ke layar VPN dan perbarui label konfigurasi.
+  Pengguna tetap menekan Hubungkan VPN dan menyetujui izin Android sendiri.
+- Jembatan unduhan dibatasi ke main frame origin HTTPS akun Proton VPN yang tepat;
+  tidak membaca form login atau mengirim private key melalui IPC Tauri.
+- Pengujian mekanisme unduhan JavaScript dan kebijakan origin native ditambahkan.

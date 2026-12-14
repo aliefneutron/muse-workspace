@@ -12,7 +12,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -36,6 +35,7 @@ class WorkspaceVpnActivity : AppCompatActivity() {
     private lateinit var labelView: TextView
     private lateinit var ipView: TextView
     private lateinit var importButton: Button
+    private lateinit var syncButton: Button
     private lateinit var connectButton: Button
     private lateinit var disconnectButton: Button
     private lateinit var checkButton: Button
@@ -124,10 +124,9 @@ class WorkspaceVpnActivity : AppCompatActivity() {
         text("Created by Alief Neutron", 13f)
         text("VPN WireGuard", 19f)
         text("Impor konfigurasi WireGuard resmi dari akun Proton VPN milikmu. Aplikasi ini adalah klien mandiri dan tidak berafiliasi dengan Proton.")
-        text("Cara mendapat file .conf: login ke akun Proton → Downloads → WireGuard configuration. Beri nama, pilih platform Android dan server United States yang tersedia untuk paketmu, lalu Create → Download. Simpan file di HP ini; jangan bagikan karena berisi private key.")
-        button("Buka akun Proton VPN") {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://account.protonvpn.com"))) }
-                .onFailure { WorkspaceVpnRuntime.failure = "Browser tidak dapat dibuka. Buka account.protonvpn.com melalui browser HP."; refresh() }
+        text("Sinkron langsung: buka Proton di aplikasi ini, login atau daftar gratis, lalu Downloads → WireGuard configuration. Beri nama, pilih Android dan server US gratis yang tersedia → Create → Download. File .conf langsung divalidasi dan disimpan terenkripsi, kemudian kamu kembali ke layar ini.")
+        syncButton = button("Daftar / Login Proton · Sinkron otomatis") {
+            startActivity(Intent(this, WorkspaceProtonActivity::class.java))
         }
         labelView = text(label)
         statusView = text(WorkspaceVpnRuntime.status)
@@ -147,10 +146,6 @@ class WorkspaceVpnActivity : AppCompatActivity() {
         text("Jika tunnel aktif tetapi cek IP gagal, koneksi belum terverifikasi. Saat VPN dihentikan atau dicabut Android, koneksi dapat kembali ke jaringan biasa; versi uji ini belum menyediakan kill switch permanen.")
         button("Kembali ke Muse Workspace") { finish() }
         setContentView(ScrollView(this).apply { setBackgroundColor(background); addView(layout, ViewGroup.LayoutParams(-1, -2)) })
-        WorkspaceVpnRuntime.worker.execute {
-            val savedLabel = runCatching { WorkspaceVpnStore.load(applicationContext).first }.getOrNull()
-            runOnUiThread { if (savedLabel != null) label = savedLabel; refresh() }
-        }
     }
     private fun requestVpnConsent() {
         WorkspaceVpnRuntime.failure = null
@@ -213,10 +208,18 @@ class WorkspaceVpnActivity : AppCompatActivity() {
         ipView.text = WorkspaceVpnRuntime.ipResult
         val busy = WorkspaceVpnRuntime.busy || importing || checking
         importButton.isEnabled = !busy && !WorkspaceVpnRuntime.up
+        syncButton.isEnabled = !busy && !WorkspaceVpnRuntime.up
         connectButton.isEnabled = !busy && !WorkspaceVpnRuntime.up && WorkspaceVpnStore.exists(this)
         disconnectButton.isEnabled = !busy && WorkspaceVpnRuntime.up
         checkButton.isEnabled = !busy && WorkspaceVpnRuntime.up
     }
-    override fun onResume() { super.onResume(); handler.post(ticker) }
+    override fun onResume() {
+        super.onResume()
+        handler.post(ticker)
+        WorkspaceVpnRuntime.worker.execute {
+            val savedLabel = runCatching { WorkspaceVpnStore.load(applicationContext).first }.getOrNull()
+            runOnUiThread { if (savedLabel != null) label = savedLabel; refresh() }
+        }
+    }
     override fun onPause() { handler.removeCallbacks(ticker); super.onPause() }
 }
