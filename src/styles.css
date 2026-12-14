@@ -6552,7 +6552,7 @@ body,
   --wx-rail-icon: #5c5c5c;
   --wx-rail-hover: rgba(0, 0, 0, 0.055);
   --wx-rail-hover-text: #111111;
-  --wx-rail-active: #07c160;
+  --wx-rail-active: var(--brand-accent);
   --wx-rail-divider: #e0e0e0;
   --wx-list-bg: #f7f7f7;
   --wx-list-hover: #eaeaea;
@@ -6567,8 +6567,8 @@ body,
   --wx-bubble-user: #95ec69;
   --wx-bubble-user-text: #111111;
   --wx-bubble-ai: #ffffff;
-  --wx-accent: #07c160;
-  --wx-accent-hover: #06ad56;
+  --wx-accent: var(--brand-accent);
+  --wx-accent-hover: var(--primary-hover);
   --wx-text: #111111;
   --wx-text-sub: #6b6b6b;
   --wx-text-muted: #999999;
@@ -6586,7 +6586,7 @@ body,
   --wx-rail-icon: #8f8f8f;
   --wx-rail-hover: rgba(255, 255, 255, 0.07);
   --wx-rail-hover-text: #ffffff;
-  --wx-rail-active: #07c160;
+  --wx-rail-active: var(--brand-accent);
   --wx-rail-divider: rgba(255, 255, 255, 0.08);
   --wx-list-bg: #1e1e1e;
   --wx-list-hover: #282828;
@@ -6601,8 +6601,8 @@ body,
   --wx-bubble-user: #2b6e3f;
   --wx-bubble-user-text: #f3f4f6;
   --wx-bubble-ai: #262626;
-  --wx-accent: #07c160;
-  --wx-accent-hover: #09d169;
+  --wx-accent: var(--brand-accent);
+  --wx-accent-hover: var(--primary-hover);
   --wx-text: #e8e8e8;
   --wx-text-sub: #9ca3af;
   --wx-text-muted: #6b7280;
@@ -7080,7 +7080,7 @@ body,
 }
 
 .wx-group-avatar {
-  background: linear-gradient(135deg, #07c160, #059669);
+  background: linear-gradient(135deg, var(--brand-accent), #059669);
 }
 
 .wx-ext-avatar {
@@ -7126,7 +7126,7 @@ body,
 }
 
 .wx-online-pip {
-  background: #07c160;
+  background: var(--brand-accent);
 }
 
 .wx-warn-pip {
@@ -7183,7 +7183,7 @@ body,
 
 .wx-brand-tag.group {
   background: rgba(7, 193, 96, 0.14);
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .wx-brand-tag.ext {
@@ -7234,7 +7234,7 @@ body,
 
 .wx-brand-tag.proto {
   background: rgba(7, 193, 96, 0.14);
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .wx-brand-tag.web {
@@ -7261,7 +7261,7 @@ body,
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #07c160;
+  background: var(--brand-accent);
 }
 
 .wx-mini-quota.low > i,
@@ -7297,7 +7297,7 @@ body,
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #07c160;
+  background: var(--brand-accent);
 }
 
 .wx-quota-bar.low > i {
@@ -7531,7 +7531,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #07c160, #059669);
+  background: linear-gradient(135deg, var(--brand-accent), #059669);
   color: #ffffff;
   border-radius: 4px;
   font-weight: 600;
@@ -7589,7 +7589,7 @@ body,
 }
 
 .wx-presence-dot.online {
-  background: #07c160;
+  background: var(--brand-accent);
 }
 
 .wx-presence-dot.low {
@@ -7635,7 +7635,7 @@ body,
 }
 
 .wx-pin-btn.pinned {
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .wx-contacts-toolbar {
@@ -7731,7 +7731,7 @@ body,
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  background: #07c160;
+  background: var(--brand-accent);
 }
 
 .wx-group-icon-pill.ext {
@@ -8070,7 +8070,7 @@ body,
 
 .wx-stage-mode-pill.webview {
   background: rgba(7, 193, 96, 0.14);
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .wx-stage-actions {
@@ -8501,7 +8501,7 @@ body,
 }
 
 .wx-hdr-presence.online {
-  background: #07c160;
+  background: var(--brand-accent);
 }
 
 .wx-hdr-presence.low {
@@ -8540,7 +8540,7 @@ body,
 
 .wx-mode-opt.active {
   background: var(--wx-card-bg);
-  color: #07c160;
+  color: var(--brand-accent);
   font-weight: 600;
   cursor: default;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
@@ -8548,7 +8548,7 @@ body,
 
 .wx-stage-mode-pill.proto {
   background: rgba(7, 193, 96, 0.14);
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .wx-stage-quota-pill.critical {
@@ -8867,7 +8867,7 @@ body,
 }
 
 .wx-desktop .chat-user-avatar {
-  background: #07c160;
+  background: var(--brand-accent);
   border-radius: 6px;
 }
 
@@ -8885,7 +8885,7 @@ body,
 .wx-desktop .group-target-chip.active {
   background: rgba(7, 193, 96, 0.14);
   border-color: rgba(7, 193, 96, 0.45);
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .wx-desktop > .inline-modal {
@@ -8970,7 +8970,7 @@ body,
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #07c160;
+  background: var(--brand-accent);
   flex-shrink: 0;
 }
 
@@ -9018,7 +9018,7 @@ body,
   --wx-mob-text: #111111;
   --wx-mob-sub: #7f7f7f;
   --wx-mob-muted: #b2b2b2;
-  --wx-mob-accent: #07c160;
+  --wx-mob-accent: var(--brand-accent);
   --wx-mob-bubble-user: #95ec69;
   --wx-mob-bubble-user-text: #111111;
   --wx-mob-bubble-ai: #ffffff;
@@ -9058,7 +9058,7 @@ body,
   --wx-mob-text: #e6e6e6;
   --wx-mob-sub: #8e8e93;
   --wx-mob-muted: #636366;
-  --wx-mob-accent: #07c160;
+  --wx-mob-accent: var(--brand-accent);
   --wx-mob-bubble-user: #2b7a4b;
   --wx-mob-bubble-user-text: #e9f9ef;
   --wx-mob-bubble-ai: #262626;
@@ -9503,7 +9503,7 @@ body,
 
 .wx-pane-toggle-btn.active {
   background: rgba(7, 193, 96, 0.14);
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .wx-pane-toggle-floating {
@@ -9816,7 +9816,7 @@ body.wx-col-resizing * {
   padding: 1px 6px;
   border-radius: 4px;
   background: rgba(7, 193, 96, 0.14);
-  color: #07c160;
+  color: var(--brand-accent);
   font-weight: 600;
 }
 
@@ -9877,7 +9877,7 @@ body.wx-col-resizing * {
 }
 
 .dash-kpi-card.ok .dash-kpi-val {
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .dash-kpi-card.warn .dash-kpi-val {
@@ -10024,7 +10024,7 @@ body.wx-col-resizing * {
 
 .dash-status-pill.ok {
   background: rgba(7, 193, 96, 0.14);
-  color: #07c160;
+  color: var(--brand-accent);
 }
 
 .dash-status-pill.warn,

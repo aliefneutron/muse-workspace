@@ -3,6 +3,12 @@ package com.ldjx.accountmanager
 
 import android.Manifest
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import androidx.appcompat.app.AppCompatDelegate
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -86,7 +92,17 @@ class WorkspaceVpnActivity : AppCompatActivity() {
         }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val dark = getSharedPreferences("workspace_ui", 0).getBoolean("dark", systemDark)
+        setTheme(androidx.appcompat.R.style.Theme_AppCompat_DayNight_NoActionBar)
+        delegate.localNightMode = if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
         super.onCreate(savedInstanceState)
+        val background = Color.parseColor(if (dark) "#130F1D" else "#F7F3FC")
+        val foreground = Color.parseColor(if (dark) "#F5EFFF" else "#241A37")
+        window.setBackgroundDrawable(ColorDrawable(background))
+        window.statusBarColor = background
+        window.navigationBarColor = background
+        window.decorView.systemUiVisibility = if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         title = "VPN WireGuard"
         val spacing = (16 * resources.displayMetrics.density).toInt()
         val layout = LinearLayout(this).apply {
@@ -94,14 +110,19 @@ class WorkspaceVpnActivity : AppCompatActivity() {
             setPadding(spacing, spacing, spacing, spacing)
         }
         fun text(value: String, size: Float = 16f): TextView = TextView(this).apply {
-            text = value; textSize = size; setPadding(0, spacing / 2, 0, spacing / 2)
+            text = value; textSize = size; setTextColor(foreground); setPadding(0, spacing / 2, 0, spacing / 2)
             layout.addView(this, LinearLayout.LayoutParams(-1, -2))
         }
         fun button(value: String, action: () -> Unit): Button = Button(this).apply {
-            text = value; isAllCaps = false; setOnClickListener { action() }
+            text = value; isAllCaps = false
+            setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_enabled), intArrayOf()), intArrayOf(Color.WHITE, Color.parseColor(if (dark) "#A392B7" else "#786886"))))
+            backgroundTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_enabled), intArrayOf()), intArrayOf(Color.parseColor("#7134CD"), Color.parseColor(if (dark) "#302140" else "#E6DDEF")))
+            setOnClickListener { action() }
             layout.addView(this, LinearLayout.LayoutParams(-1, -2))
         }
-        text("VPN di Muse Workspace", 23f)
+        text("Muse Workspace", 23f)
+        text("Created by Alief Neutron", 13f)
+        text("VPN WireGuard", 19f)
         text("Impor konfigurasi WireGuard resmi dari akun Proton VPN milikmu. Aplikasi ini adalah klien mandiri dan tidak berafiliasi dengan Proton.")
         text("Cara mendapat file .conf: login ke akun Proton → Downloads → WireGuard configuration. Beri nama, pilih platform Android dan server United States yang tersedia untuk paketmu, lalu Create → Download. Simpan file di HP ini; jangan bagikan karena berisi private key.")
         button("Buka akun Proton VPN") {
@@ -125,7 +146,7 @@ class WorkspaceVpnActivity : AppCompatActivity() {
         text("Satu tunnel melayani semua slot dalam APK ini. Kosongkan proxy akun agar trafik mengikuti VPN. Aplikasi lain di HP tidak masuk tunnel ini. Menghubungkan akan menggantikan VPN lain yang aktif.")
         text("Jika tunnel aktif tetapi cek IP gagal, koneksi belum terverifikasi. Saat VPN dihentikan atau dicabut Android, koneksi dapat kembali ke jaringan biasa; versi uji ini belum menyediakan kill switch permanen.")
         button("Kembali ke Muse Workspace") { finish() }
-        setContentView(ScrollView(this).apply { addView(layout, ViewGroup.LayoutParams(-1, -2)) })
+        setContentView(ScrollView(this).apply { setBackgroundColor(background); addView(layout, ViewGroup.LayoutParams(-1, -2)) })
         WorkspaceVpnRuntime.worker.execute {
             val savedLabel = runCatching { WorkspaceVpnStore.load(applicationContext).first }.getOrNull()
             runOnUiThread { if (savedLabel != null) label = savedLabel; refresh() }

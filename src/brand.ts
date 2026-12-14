@@ -9,7 +9,8 @@ export function brandText(text: string): string {
 export function workspaceNotice(language: string): string {
   const id = language === "id";
   return `<section class="workspace-notice" aria-label="${id ? "Tentang aplikasi dan VPN" : "About this app and VPN"}">
-    <strong>${APP_NAME} · ${APP_OWNER}</strong>
+    <strong>${APP_NAME}</strong>
+    <p class="workspace-creator">Created by ${APP_OWNER}</p>
     <p>${id
       ? "Buka menu Saya → VPN WireGuard untuk mengimpor konfigurasi Proton dan menyambungkan VPN di aplikasi ini. Kosongkan proxy akun saat menggunakan VPN. Semua akun memakai koneksi dan IP keluar yang sama; sesi login setiap akun tetap terpisah."
       : "Open Me / VPN WireGuard to import your Proton configuration and connect. Keep account proxies empty to use the VPN. All slots in this APK share the connection while keeping separate login sessions."}</p>

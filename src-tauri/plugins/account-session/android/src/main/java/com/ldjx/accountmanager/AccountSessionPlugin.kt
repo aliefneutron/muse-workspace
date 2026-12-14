@@ -145,11 +145,16 @@ class DownloadApkArgs {
     var userAgent: String = ""
 }
 
+@InvokeArg
+class WorkspaceVpnThemeArgs { var dark: Boolean = false }
+
 @TauriPlugin
 class AccountSessionPlugin(private val activity: Activity) : Plugin(activity) {
     // Modified by Alief Neutron, 2026: local manager opens the native VPN screen.
     @Command
     fun openWorkspaceVpn(invoke: Invoke) {
+        val args = invoke.parseArgs(WorkspaceVpnThemeArgs::class.java)
+        activity.getSharedPreferences("workspace_ui", 0).edit().putBoolean("dark", args.dark).apply()
         activity.runOnUiThread {
             activity.startActivity(Intent(activity, WorkspaceVpnActivity::class.java))
             invoke.resolve(JSObject())

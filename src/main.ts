@@ -2,8 +2,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { escapeHtml, getLanguage, setLanguage, t, tHtml } from "./i18n";
-import { APP_NAME, workspaceNotice } from "./brand";
+import { APP_NAME, APP_OWNER, workspaceNotice } from "./brand";
 import "./styles.css";
+import "./workspace-theme.css";
 import type {
   AccountKey,
   AccountRecord,
@@ -689,11 +690,12 @@ const ICON_QR_SCAN = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none
 const ICON_COPY = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const ICON_SEARCH = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
 const ICON_EXPORT = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
-const ICON_CONTACTS = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+const ICON_ACCOUNT = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="10" r="2"/><path d="M5.5 17v-1a3 3 0 0 1 6 0v1M15 9h3M15 13h3M15 17h2"/></svg>`;
+const ICON_CONTACTS = ICON_ACCOUNT;
 const ICON_ME = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`;
 const ICON_PLUS = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 const ICON_CHAT_BUBBLE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
-const ICON_CONTACTS_RAIL = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+const ICON_CONTACTS_RAIL = ICON_ACCOUNT;
 const ICON_POOL_RAIL = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a15 15 0 0 0 0 18"/><path d="M12.5 3a15 15 0 0 1 0 18"/></svg>`;
 const ICON_MORE_DOTS = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
 const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
@@ -956,15 +958,15 @@ function themeIcon(mode: ThemeMode): string {
   return ICON_THEME_SYSTEM;
 }
 
-function cycleThemeMode(): void {
-  themeMode = themeMode === "system" ? "light" : themeMode === "light" ? "dark" : "system";
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, themeMode);
-  } catch {
-    // ignore storage errors
-  }
+function setThemeMode(mode: ThemeMode): void {
+  themeMode = mode;
+  try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch { /* storage may be unavailable */ }
   applyTheme();
   rerenderPreservingScroll();
+}
+
+function cycleThemeMode(): void {
+  setThemeMode(themeMode === "system" ? "light" : themeMode === "light" ? "dark" : "system");
 }
 
 applyTheme();
@@ -2027,9 +2029,9 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
           </span>
           <span class="wx-rail-label">${tHtml("消息")}</span>
         </button>
-        <button class="wx-rail-btn ${desktopTab === "contacts" ? "active" : ""}" data-desktop-tab="contacts" title="${tHtml("通讯录（AI 平台与账号）")}" type="button">
+        <button class="wx-rail-btn ${desktopTab === "contacts" ? "active" : ""}" data-desktop-tab="contacts" title="Account" type="button">
           <span class="wx-rail-icon">${ICON_CONTACTS_RAIL}</span>
-          <span class="wx-rail-label">${tHtml("通讯录")}</span>
+          <span class="wx-rail-label">Account</span>
         </button>
         <button class="wx-rail-btn ${desktopTab === "pools" ? "active" : ""}" data-desktop-tab="pools" title="${tHtml("代理池路由")}" type="button">
           <span class="wx-rail-icon">${ICON_POOL_RAIL}</span>
@@ -6518,7 +6520,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
           <div>${q ? t("未找到匹配的对话或聊天记录") : t("暂无对话与账号")}</div>
           <div>${q ? t("换个关键词试试") : t("点击右上角 + 新增 AI 账号或发起多账号群聊")}</div>
           <div class="im-empty-actions">
-            <button id="mobile-goto-contacts-btn" class="btn" type="button">${tHtml("前往联系人")}</button>
+            <button id="mobile-goto-contacts-btn" class="btn" type="button">Buka Account</button>
             <button id="create-group-btn" class="btn primary" type="button">${tHtml("+ 发起群聊")}</button>
           </div>
         </div>
@@ -6720,7 +6722,7 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
 
   return `
     <div class="mobile-im-header wx-mob-header">
-      <div class="mobile-im-title">${tHtml("联系人")}</div>
+      <div class="mobile-im-title">Account</div>
       <div class="mobile-im-header-actions">
         <button id="mobile-quick-menu-btn" class="ghost-icon-btn mobile-plus-btn" type="button" title="${tHtml("快捷菜单")}" aria-label="${tHtml("快捷菜单")}">${ICON_PLUS}</button>
       </div>
@@ -6758,6 +6760,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
           ${renderAppLogo("me-profile-logo")}
           <div class="me-profile-meta">
             <div class="me-profile-name">${APP_NAME}</div>
+            <div class="me-profile-credit">Created by ${APP_OWNER}</div>
             <div class="me-profile-sub">${tHtml("{0} 个账号 · {1} 个群聊 · {2} 个 API/CLI", state.accounts.length, state.groupChats.length, extCount)}</div>
           </div>
         </div>
@@ -6850,14 +6853,12 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
             </span>
             <span class="me-cell-arrow">›</span>
           </button>
-          <button id="theme-toggle-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${themeIcon(themeMode)}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("外观主题")}</span>
-            </span>
-            <span class="me-cell-val">${themeLabel(themeMode)}</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
+          <div class="me-theme-cell">
+            <span class="me-theme-label">${tHtml("外观主题")}</span>
+            <div class="workspace-theme-picker" role="group" aria-label="${tHtml("外观主题")}">
+              ${(["light", "dark", "system"] as ThemeMode[]).map(mode => `<button type="button" data-theme-mode="${mode}" aria-pressed="${themeMode === mode}" class="workspace-theme-option ${themeMode === mode ? "selected" : ""}">${themeIcon(mode)}<span>${themeLabel(mode)}</span></button>`).join("")}
+            </div>
+          </div>
           <button id="check-update-btn" class="me-cell" type="button">
             <span class="me-cell-icon">${ICON_UPDATE}</span>
             <span class="me-cell-main">
@@ -9120,7 +9121,7 @@ function render(): void {
             </button>
             <button class="mobile-nav-item ${mobileTab === "contacts" ? "active" : ""}" data-mobile-tab="contacts" type="button">
               <span class="mobile-nav-icon">${ICON_CONTACTS}</span>
-              <span class="mobile-nav-label">${tHtml("联系人")}</span>
+              <span class="mobile-nav-label">Account</span>
             </button>
             <button class="mobile-nav-item ${mobileTab === "me" ? "active" : ""}" data-mobile-tab="me" type="button">
               <span class="mobile-nav-icon">${ICON_ME}${hasAppUpdate ? `<span class="update-dot" aria-hidden="true"></span>` : ""}</span>
@@ -10693,8 +10694,15 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     cycleThemeMode();
   });
 
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-mode]").forEach(button => {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.themeMode;
+      if (mode === "light" || mode === "dark" || mode === "system") setThemeMode(mode);
+    });
+  });
+
   document.querySelector("#workspace-vpn-btn")?.addEventListener("click", async () => {
-    try { await invoke<void>("open_workspace_vpn"); }
+    try { await invoke<void>("open_workspace_vpn", { effectiveDark: effectiveTheme() === "dark" }); }
     catch { window.alert("Layar VPN tidak dapat dibuka. Coba lagi dari menu Saya."); }
   });
   document.querySelector("#settings-btn")?.addEventListener("click", async () => {

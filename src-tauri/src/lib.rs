@@ -39,12 +39,12 @@ static QUIT_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 // Added by Alief Neutron, 2026. Apache-2.0: remote account pages cannot open VPN UI.
 #[tauri::command]
-async fn open_workspace_vpn(app: AppHandle, webview: tauri::Webview) -> Result<(), String> {
+async fn open_workspace_vpn(app: AppHandle, webview: tauri::Webview, effective_dark: bool) -> Result<(), String> {
   if webview.label() != "manager" { return Err("VPN hanya dapat dibuka dari pengelola akun".into()); }
   #[cfg(target_os = "android")]
-  { tauri_plugin_account_session::open_workspace_vpn(&app).await }
+  { tauri_plugin_account_session::open_workspace_vpn(&app, effective_dark).await }
   #[cfg(not(target_os = "android"))]
-  { let _ = app; Err("VPN terintegrasi tersedia pada Android".into()) }
+  { let _ = (app, effective_dark); Err("VPN terintegrasi tersedia pada Android".into()) }
 }
 
 #[cfg(desktop)]

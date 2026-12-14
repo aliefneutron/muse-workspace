@@ -58,3 +58,13 @@ agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
   ditambahkan pada layar VPN.
 - APK akhir ditandatangani ulang lokal dengan kunci 0.6.1 yang telah dicadangkan,
   agar dapat memperbarui APK neon 0.6.1 dengan paket yang sama.
+
+## Identitas dan tema 0.6.3
+
+- Nama launcher menjadi Muse Workspace. Paket dan kunci APK lokal tetap sama.
+- Created by Alief Neutron tampil pada profil Saya, keterangan aplikasi,
+  dan layar VPN native.
+- Tab Contact menjadi Account dengan ikon kartu akun, termasuk judul halaman.
+- Palet lavender/cyan/ungu/magenta tersedia untuk tema terang dan gelap;
+  tombol Terang/Gelap/Sistem di menu Saya menyimpan pilihan pengguna.
+- Layar VPN mengikuti tema yang dipilih ketika dibuka dari pengelola akun.

@@ -15,10 +15,10 @@ pub struct MobileSessionBridge<R: Runtime>(pub PluginHandle<R>);
 
 // Added by Alief Neutron, 2026. Apache-2.0. No configuration/keys cross IPC.
 #[cfg(target_os = "android")]
-pub async fn open_workspace_vpn(app: &AppHandle) -> Result<(), String> {
+pub async fn open_workspace_vpn(app: &AppHandle, dark: bool) -> Result<(), String> {
   let bridge = app.state::<MobileSessionBridge<tauri::Wry>>();
   bridge.0.run_mobile_plugin_async::<serde_json::Value>(
-    "openWorkspaceVpn", serde_json::json!({}),
+    "openWorkspaceVpn", serde_json::json!({"dark": dark}),
   ).await.map(|_| ()).map_err(|_| "Layar VPN tidak dapat dibuka".to_string())
 }
 
