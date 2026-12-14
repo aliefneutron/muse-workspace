@@ -107,6 +107,11 @@ berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 
 ## Status validasi
 
+Versi 0.6.2 memakai logo baru dengan latar lavender terang dan panduan unduh
+konfigurasi Proton pada layar VPN. APK lokal 0.6.2 ditandatangani dengan kunci
+yang sama dengan APK neon 0.6.1. Artifact CI memakai kunci runner; gunakan
+keystore yang sama saat menyiapkan APK untuk memperbarui instalasi yang ada.
+
 Build APK VPN uji 0.6.0 ARM64 dan enam unit test konfigurasi berhasil.
 Versi 0.6.1 mengganti ikon memakai gambar kelelawar ungu neon pilihan pengguna; hasil build dicatat di VALIDATION.md.
 Lihat VALIDATION.md untuk tautan build, ukuran, checksum, serta batasan

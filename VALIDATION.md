@@ -1,5 +1,31 @@
 # Hasil pemeriksaan
 
+## Logo latar terang dan panduan Proton 0.6.2 — 14 Desember 2026
+
+- Gambar referensi pengguna disimpan di `design/logo-reference.jpeg`; imagegen
+  mengganti latar menjadi lavender terang. Aset launcher dan logo aplikasi
+  diperbarui, termasuk warna latar adaptive icon `#F4F1FF`.
+- Build sumber `626c23f21ff1b2460379affbf20bacb0bc70c792` berhasil:
+  https://github.com/aliefneutron/muse-workspace/actions/runs/49229999881
+- TypeScript/Vite, Rust/Kotlin/APK, serta enam unit test konfigurasi lulus.
+- APK akhir ditandatangani ulang lokal memakai keystore 0.6.1 yang disimpan
+  di luar repo. Signature v2/v3 dan alignment 16 KiB berhasil diverifikasi.
+- Sertifikat cocok dengan APK neon 0.6.1:
+  `c0e700498feebc13458129c9bb31a1eb66cf73f00473a771a01622e547530953`.
+- Paket tetap `com.aliefneutron.museworkspace.wgtest.bateyes`; versionCode naik
+  menjadi 6002. Identitas paket/signature memungkinkan pembaruan 0.6.1 tanpa
+  menghapus data, tetapi instalasi pembaruan belum diuji pada HP.
+- Berkas akhir: `Muse-Workspace-Light-Bat-0.6.2-arm64-test.apk`, 72.735.893 byte.
+- SHA-256 akhir: `a16bc4ab49df8d15060ddabdf4b774388553b0fdff3e8f23342c2eafd37f7c44`.
+- Checksum artifact CI diverifikasi sebelum signing ulang. Checksum APK akhir
+  berbeda dari artifact CI karena menggunakan kunci 0.6.1.
+- Semua 15 PNG launcher di APK akhir cocok piksel demi piksel dengan aset baru;
+  bentuk berwarna tetap berada di dalam masker lingkaran adaptive icon.
+- Petunjuk dan tombol akun Proton ditambahkan pada layar VPN, mengikuti
+  https://protonvpn.com/support/wireguard-configurations.
+- HP tidak terdeteksi lewat ADB. Koneksi Proton dan IP keluar belum diuji
+  dengan konfigurasi pengguna.
+
 ## Logo kelelawar ungu neon 0.6.1 — 14 Desember 2026
 
 - Logo memakai PNG yang diberikan pengguna, disalin tanpa perubahan ke
