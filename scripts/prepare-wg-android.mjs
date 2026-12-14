@@ -11,4 +11,17 @@ if (!source.includes('desugar_jdk_libs')) {
   if (!source.includes('dependencies {')) throw Error('Generated Android dependencies missing');
   source = source.replace('dependencies {', 'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")');
 }
+if (!source.includes('WORKSPACE_DEBUG_KEYSTORE')) {
+  source += `
+// Explicit test key; the workflow backs it up encrypted for local recovery.
+System.getenv("WORKSPACE_DEBUG_KEYSTORE")?.let { keyPath ->
+    android.signingConfigs.getByName("debug") {
+        storeFile = file(keyPath)
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+    }
+}
+`;
+}
 writeFileSync(file, source);

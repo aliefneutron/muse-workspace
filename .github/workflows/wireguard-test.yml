@@ -46,6 +46,13 @@ jobs:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - run: npm run tauri -- android init --ci --skip-targets-install
+      - name: Create explicit debug signing key
+        run: |
+          key_path="$RUNNER_TEMP/muse-workspace-debug.keystore"
+          keytool -genkeypair -keystore "$key_path" -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          echo "WORKSPACE_DEBUG_KEYSTORE=$key_path" >> "$GITHUB_ENV"
       - run: node scripts/prepare-wg-android.mjs
       - name: Build ARM64 test APK
         run: npm run tauri -- android build --debug --target aarch64 --apk --ci --config src-tauri/tauri.android.conf.json
@@ -59,7 +66,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/apk"
           cp "${apks[0]}" "$RUNNER_TEMP/apk/$APK_NAME"
           # Only the public certificate is in Git; the backup is decryptable locally.
-          openssl cms -encrypt -binary -aes256 -in "$HOME/.android/debug.keystore" \
+          openssl cms -encrypt -binary -aes256 -in "$WORKSPACE_DEBUG_KEYSTORE" \
             -outform DER -out "$RUNNER_TEMP/apk/test-signing-key.p7m" scripts/signing/test-key-backup.crt
           cd "$RUNNER_TEMP/apk"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose --print-certs *.apk
