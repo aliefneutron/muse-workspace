@@ -13,3 +13,11 @@ This project is not affiliated with Meta, Muse, or the upstream authors.
 The Muse and Meta names belong to their respective owners.
 
 Modified files and the scope of changes are listed in MODIFICATIONS.md.
+
+WireGuard Android tunnel library 1.0.20260102
+Copyright 2017-2025 WireGuard LLC. All Rights Reserved.
+https://git.zx2c4.com/wireguard-android/
+Apache License, Version 2.0. License text retained in LICENSE.
+WireGuard is a registered trademark of Jason A. Donenfeld.
+Proton VPN is a third-party service; this independent client is not affiliated
+with or endorsed by Proton. Users import their own authorized configuration.

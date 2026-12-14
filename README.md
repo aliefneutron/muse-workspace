@@ -8,9 +8,10 @@ Modifikasi dari [Multi-Agent Account Manager v0.5.0](https://github.com/ldjx7/mu
 - Profil WebView terpisah untuk setiap akun Muse; tidak perlu logout saat berganti akun.
 - Fitur akun, chat, grup, dan kolaborasi dari proyek asal tetap tersedia.
 - Bahasa Indonesia untuk menu umum, dengan fallback bahasa Inggris untuk fitur lanjutan.
-- Panduan satu VPN untuk semua akun di Pengaturan.
+- VPN WireGuard terintegrasi: impor `.conf`, hubungkan/putuskan, cek IP dan negara.
 - Nama aplikasi `Muse Workspace`, pemilik perubahan `Alief Neutron`.
-- ID paket `com.aliefneutron.museworkspace`, berbeda dari aplikasi asal.
+- APK VPN uji memakai ID `com.aliefneutron.museworkspace.wgtest` dan nama
+  `Muse Workspace VPN Uji`, sehingga dapat dipasang berdampingan dengan APK lama.
 - Pembaruan otomatis dari repo asal dinonaktifkan agar fork tidak tertimpa.
 
 Aplikasi ini menggunakan Tauri 2 dan Android WebView, bukan Electron. Electron
@@ -18,16 +19,30 @@ ditujukan untuk desktop. Tidak ada kode atau aset Musenatix yang disalin.
 
 ## Satu VPN untuk semua akun
 
-1. Pasang aplikasi VPN Android dan hubungkan ke United States.
-2. Matikan split tunneling atau sertakan Muse Workspace dalam daftar aplikasi VPN.
-3. Buka Muse Workspace, tambah akun Muse, lalu login sekali pada setiap profil.
-4. Berpindahlah dari daftar akun; tidak perlu mengatur ekstensi VPN per akun.
+1. Unduh file WireGuard `.conf` dari akun Proton VPN milikmu melalui
+   [Downloads → WireGuard configuration](https://protonvpn.com/support/wireguard-configurations).
+   Pilih server Amerika Serikat yang tersedia untuk paket akunmu.
+2. Di APK **Muse Workspace VPN Uji**, buka **Saya → VPN WireGuard → Impor file .conf**.
+3. Tekan **Hubungkan VPN**, lalu setujui dialog VPN Android.
+4. Tekan **Cek IP dan negara VPN**. Pastikan negara hasil pemeriksaan `US`.
+5. Kosongkan proxy setiap slot jika ingin slot memakai VPN. Login akun pada APK uji
+   dilakukan terpisah; data dan pengaturan APK lama tidak dipindahkan otomatis.
 
-Semua akun memakai koneksi dan IP keluar VPN yang sama. Biarkan pengaturan
-proxy akun kosong untuk menggunakan koneksi perangkat. VPN pada profil kerja
-atau pengguna Android lain tidak otomatis berlaku pada profil pribadi.
-Aplikasi tidak menyediakan server VPN, tidak menyatakan VPN sedang aktif,
-dan tidak memverifikasi lokasi IP. VPN tidak menjamin akses regional Muse.
+Satu tunnel khusus semua slot di APK ini; aplikasi lain, termasuk APK Muse Workspace
+lama, tidak masuk tunnel. Android hanya mengizinkan satu VPN aktif pada profil
+pengguna, sehingga koneksi ini menggantikan VPN lain. Proxy Webshare tetap dapat
+digunakan tanpa VPN jika sudah cocok untuk akunmu.
+
+Konfigurasi disimpan dengan AES-GCM dan Android Keystore di penyimpanan privat
+yang tidak dicadangkan, serta tidak dikirim melalui JavaScript atau sinkronisasi
+akun. Jangan mengunggah file `.conf` atau private key ke GitHub/chat.
+
+Status tunnel aktif belum berarti server merespons; gunakan pemeriksaan HTTPS
+IP melalui `api.country.is`, yang menerima IP publik koneksi aplikasi. Pemeriksaan
+tersebut tidak menguji proxy per akun. Versi uji belum memiliki kill switch
+permanen: saat VPN berhenti/dicabut, trafik dapat kembali ke jaringan biasa.
+Aplikasi tidak menyediakan server atau akun Proton, dan tidak menjamin akses
+regional Muse. Fitur gratis mengikuti batasan Proton dan server yang tersedia.
 Sesi yang kedaluwarsa atau dicabut tetap memerlukan login ulang.
 
 ## Persyaratan dan batasan
@@ -52,7 +67,8 @@ serta Android NDK. Detail upstream tersedia di README.upstream.md.
 npm ci
 npm run build
 npm run tauri -- android init --ci --skip-targets-install
-npm run tauri -- android build --debug --apk --ci --config src-tauri/tauri.android.conf.json
+node scripts/prepare-wg-android.mjs
+npm run tauri -- android build --debug --target aarch64 --apk --ci --config src-tauri/tauri.android.conf.json
 ```
 
 Build web memeriksa TypeScript dan aset antarmuka. Login multiakun memerlukan
@@ -63,9 +79,9 @@ aplikasi native; `npm run dev` di browser biasa bukan pengganti APK.
 Unggah folder proyek ini ke repo GitHub kamu, atau push branch lokalnya ke repo
 baru. Gunakan remote milikmu; jangan push ke repo upstream.
 
-1. Buka **Actions → Muse Workspace Android → Run workflow**.
-2. Pilih `debug` untuk APK uji tanpa konfigurasi signing tambahan.
-3. Setelah build berhasil, unduh artifact `muse-workspace-android-debug`.
+1. Buka **Actions → WireGuard Android test APK → Run workflow**.
+2. Workflow membangun APK debug ARM64 dan menjalankan unit test kebijakan konfigurasi.
+3. Setelah build berhasil, unduh artifact `muse-workspace-wireguard-arm64-test`.
 4. Ekstrak ZIP artifact, lalu pasang APK pada HP.
 
 APK debug untuk pengujian. Untuk distribusi, pilih `release` dan tambahkan
@@ -86,6 +102,8 @@ Copyright 2026 ldjx7 untuk kode asal. Keduanya didistribusikan dengan
 [Apache-2.0](LICENSE). Lihat [NOTICE](NOTICE) dan [MODIFICATIONS.md](MODIFICATIONS.md).
 Ini adalah fork dengan identitas Alief Neutron; kepemilikan seluruh kode asal
 tidak dipindahkan. Tidak berafiliasi dengan Meta atau pengembang Musenatix.
+Integrasi memakai library resmi `com.wireguard.android:tunnel:1.0.20260102`
+berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 
 ## Status validasi
 

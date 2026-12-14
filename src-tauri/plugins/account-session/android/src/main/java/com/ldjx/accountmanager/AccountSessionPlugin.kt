@@ -147,6 +147,14 @@ class DownloadApkArgs {
 
 @TauriPlugin
 class AccountSessionPlugin(private val activity: Activity) : Plugin(activity) {
+    // Modified by Alief Neutron, 2026: local manager opens the native VPN screen.
+    @Command
+    fun openWorkspaceVpn(invoke: Invoke) {
+        activity.runOnUiThread {
+            activity.startActivity(Intent(activity, WorkspaceVpnActivity::class.java))
+            invoke.resolve(JSObject())
+        }
+    }
     @Volatile
     private var lastDownloadedUrl: String? = null
 

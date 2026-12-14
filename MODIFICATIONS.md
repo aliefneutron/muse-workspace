@@ -22,3 +22,16 @@ karya asli Alief Neutron.
 APK uji diperkecil dengan scripts/compact-apk.py dan workflow compact-apk.yml.
 Simbol debug native dihapus; DEX, manifest, dan resource aplikasi diperiksa
 agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
+
+## VPN uji 0.6.0
+
+- Integrasi library tunnel resmi WireGuard dan layanan foreground Android.
+- Layar native pada menu Saya untuk impor `.conf`, izin VPN, hubungkan/putuskan,
+  status tunnel, serta pemeriksaan IP dan negara melalui HTTPS.
+- Validasi full tunnel satu peer, DNS wajib, rute IPv6 konsisten, dan pembatasan
+  tunnel ke paket aplikasi sendiri; aturan aplikasi dari impor tidak dipakai.
+- Penyimpanan konfigurasi privat memakai Android Keystore/AES-GCM, terpisah dari
+  JavaScript, sinkronisasi akun, dan backup.
+- APK uji ARM64 terpisah (`com.aliefneutron.museworkspace.wgtest`) agar tidak
+  menimpa data APK sebelumnya. Tidak menyertakan server/akun Proton.
+- Unit test validasi konfigurasi dan workflow WireGuard Android test APK.

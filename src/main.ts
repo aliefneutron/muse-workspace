@@ -6761,6 +6761,13 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
           </div>
         </div>
 
+        ${state.platform === "android" ? `<div class="me-section">
+          <button id="workspace-vpn-btn" class="me-cell" type="button">
+            <span class="me-cell-icon">${ICON_PROXY_STATUS}</span>
+            <span class="me-cell-main"><span class="me-cell-label">VPN WireGuard</span>
+            <span class="me-cell-sub">Impor Proton .conf · Hubungkan · Cek IP</span></span>
+            <span class="me-cell-arrow">›</span>
+          </button></div>` : ""}
         <div class="me-section-title">${tHtml("账号与协作")}</div>
         <div class="me-section">
           <button id="open-dashboard-btn" class="me-cell" type="button">
@@ -10685,6 +10692,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     cycleThemeMode();
   });
 
+  document.querySelector("#workspace-vpn-btn")?.addEventListener("click", async () => {
+    try { await invoke<void>("open_workspace_vpn"); }
+    catch { window.alert("Layar VPN tidak dapat dibuka. Coba lagi dari menu Saya."); }
+  });
   document.querySelector("#settings-btn")?.addEventListener("click", async () => {
     if (modal.kind !== "none") return;
     await setModal({
