@@ -107,6 +107,7 @@ berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 
 ## Status validasi
 
-Build APK uji universal sudah berhasil. Lihat VALIDATION.md untuk tautan build,
-ukuran, checksum, serta batasan pemeriksaan. Login Muse dan perpindahan akun
-masih perlu diuji pada HP asli.
+Build APK VPN uji 0.6.0 ARM64 dan enam unit test konfigurasi berhasil.
+Lihat VALIDATION.md untuk tautan build, ukuran, checksum, serta batasan
+pemeriksaan. Koneksi VPN ke server dan akses regional Muse belum diverifikasi
+dengan konfigurasi pengguna pada HP.
