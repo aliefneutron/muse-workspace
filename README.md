@@ -10,7 +10,7 @@ Modifikasi dari [Multi-Agent Account Manager v0.5.0](https://github.com/ldjx7/mu
 - Bahasa Indonesia untuk menu umum, dengan fallback bahasa Inggris untuk fitur lanjutan.
 - VPN WireGuard terintegrasi: impor `.conf`, hubungkan/putuskan, cek IP dan negara.
 - Nama aplikasi `Muse Workspace`, pemilik perubahan `Alief Neutron`.
-- APK VPN uji memakai ID `com.aliefneutron.museworkspace.wgtest` dan nama
+- APK VPN uji memakai ID `com.aliefneutron.museworkspace.wgtest.bateyes` dan nama
   `Muse Workspace VPN Uji`, sehingga dapat dipasang berdampingan dengan APK lama.
 - Pembaruan otomatis dari repo asal dinonaktifkan agar fork tidak tertimpa.
 
@@ -108,6 +108,7 @@ berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 ## Status validasi
 
 Build APK VPN uji 0.6.0 ARM64 dan enam unit test konfigurasi berhasil.
+Versi 0.6.1 mengganti ikon menjadi mata kelelawar; hasil build dicatat di VALIDATION.md.
 Lihat VALIDATION.md untuk tautan build, ukuran, checksum, serta batasan
 pemeriksaan. Koneksi VPN ke server dan akses regional Muse belum diverifikasi
 dengan konfigurasi pengguna pada HP.

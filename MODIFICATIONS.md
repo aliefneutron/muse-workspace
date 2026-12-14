@@ -35,3 +35,16 @@ agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
 - APK uji ARM64 terpisah (`com.aliefneutron.museworkspace.wgtest`) agar tidak
   menimpa data APK sebelumnya. Tidak menyertakan server/akun Proton.
 - Unit test validasi konfigurasi dan workflow WireGuard Android test APK.
+
+## Logo mata kelelawar 0.6.1
+
+- Logo vektor baru: mata merah tajam dengan siluet kepala kelelawar dan latar
+  gelap, karya Alief Neutron. Ikon launcher Android, adaptive icon, favicon,
+  logo menu Saya, serta aset ikon desktop/iOS diganti dengan identitas yang sama.
+- Antarmuka memakai satu sumber SVG untuk menghindari logo yang berbeda.
+- Backup kunci debug pada build baru dienkripsi menggunakan sertifikat publik;
+  private key dekripsi hanya disimpan lokal, di luar repo.
+
+APK logo 0.6.1 memakai paket `com.aliefneutron.museworkspace.wgtest.bateyes`
+agar dapat dipasang berdampingan dengan 0.6.0 yang kunci ujinya tidak disimpan.
+Data akun lama tidak dipindahkan otomatis.
