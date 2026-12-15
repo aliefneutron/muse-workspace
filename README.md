@@ -5,6 +5,10 @@ Modifikasi dari [Multi-Agent Account Manager v0.5.0](https://github.com/ldjx7/mu
 
 ## Fitur
 
+- Portal Proton di aplikasi: login/daftar Free, buat konfigurasi, Download `.conf`
+  langsung diimpor dan disimpan terenkripsi.
+- Portal Webshare dari pengaturan proxy slot: Proxy List → Copy URL langsung
+  mengisi draft proxy akun. Pilih satu jika menyalin daftar, lalu tekan Simpan.
 - Tema terang/gelap mengikuti palet logo, dengan pilihan Terang/Gelap/Sistem di Saya.
 - Kredit Created by Alief Neutron dan tab Account dengan ikon kartu akun.
 - Profil WebView terpisah untuk setiap akun Muse; tidak perlu logout saat berganti akun.
@@ -20,6 +24,15 @@ Aplikasi ini menggunakan Tauri 2 dan Android WebView, bukan Electron. Electron
 ditujukan untuk desktop. Tidak ada kode atau aset Musenatix yang disalin.
 
 ## Satu VPN untuk semua akun
+
+Pada versi 0.6.4, buka **Saya → VPN WireGuard → Daftar / Login Proton · Sinkron
+otomatis**. Login/daftar, buka Downloads → WireGuard configuration, pilih Android
+dan server US gratis yang tersedia, Create → Download. Konfigurasi yang valid
+langsung disimpan terenkripsi dan layar VPN dibuka kembali. Tekan Hubungkan VPN,
+setujui izin Android, lalu Cek IP. Login/CAPTCHA dan pembuatan konfigurasi tetap
+dilakukan pengguna. Aplikasi tidak membeli paket atau membuat akun diam-diam.
+
+Alternatif impor file manual tetap tersedia:
 
 1. Unduh file WireGuard `.conf` dari akun Proton VPN milikmu melalui
    [Downloads → WireGuard configuration](https://protonvpn.com/support/wireguard-configurations).
@@ -49,6 +62,11 @@ Sesi yang kedaluwarsa atau dicabut tetap memerlukan login ulang.
 
 ## Persyaratan dan batasan
 
+- Portal otomatis memerlukan WebView dengan MULTI_PROFILE, WEB_MESSAGE_LISTENER,
+  dan DOCUMENT_START_SCRIPT. Jika login ditolak layanan, tersedia Browser luar;
+  pada browser luar gunakan impor file atau tempel URL secara manual.
+- Webshare tersedia melalui **Account → ikon pensil/pengaturan akun → Webshare**
+  pada kolom proxy mandiri. URL belum diterapkan sampai pengguna menekan Simpan.
 - Android 7+ sesuai minimum proyek asal, serta Android System WebView yang
   mendukung `MULTI_PROFILE`. Nomor versi Android saja tidak menjamin dukungan.
 - Perbarui Android System WebView jika perangkat menolak profil terpisah.
@@ -108,6 +126,9 @@ Integrasi memakai library resmi `com.wireguard.android:tunnel:1.0.20260102`
 berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 
 ## Status validasi
+
+Versi 0.6.4 menambahkan sinkronisasi Proton dan Webshare. Build Android, 14 tes
+JavaScript, serta 12 tes native lulus; integrasi layanan asli belum diuji di HP.
 
 Versi 0.6.3 memperbarui nama launcher, kredit, tab Account, dan tema. Pergantian
 tema serta persistensi pilihan diuji pada pratinjau lokal dengan bridge simulasi.

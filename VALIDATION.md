@@ -1,5 +1,33 @@
 # Hasil pemeriksaan
 
+## Proton + Webshare Sync 0.6.4 — verifikasi 15 Desember 2026
+
+- Build sumber `6e05ab8e6cdf477a00113578b43d0193b285d413` berhasil:
+  https://github.com/aliefneutron/muse-workspace/actions/runs/49297518090
+- Empat belas pengujian JavaScript lulus untuk unduhan Proton (blob, klik,
+  HTTPS, data URL, batas ukuran/origin) dan Copy URL Webshare.
+- Dua belas unit test native lulus: validasi WireGuard (6), origin/label unduhan
+  Proton (3), serta origin dan format proxy Webshare (3).
+- Pratinjau browser lokal dengan bridge simulasi membuktikan tombol Webshare
+  mengisi kolom proxy slot yang dipilih, menjaga nama slot, dan tetap memerlukan
+  Simpan. Tidak memakai akun/kredensial layanan asli.
+- Portal Proton dan Webshare memakai profil WebView terpisah, jembatan pesan
+  origin/main-frame dibatasi, dan seluruh file unduhan divalidasi sebelum disimpan.
+- Kedua skrip portal di APK akhir cocok dengan sumber yang diuji; kedua activity
+  terdaftar di manifest. Konfigurasi pribadi pengguna tidak disertakan di APK.
+- Paket tetap `com.aliefneutron.museworkspace.wgtest.bateyes`, nama launcher
+  Muse Workspace, versi 0.6.4 (6004), ABI arm64-v8a.
+- APK ditandatangani lokal dengan kunci 0.6.1. Signature dan alignment 16 KiB lulus.
+- Sertifikat: `c0e700498feebc13458129c9bb31a1eb66cf73f00473a771a01622e547530953`.
+- APK: `Muse-Workspace-0.6.4-Proton-Webshare-Sync-arm64-test.apk`, 72.768.821 byte.
+- SHA-256 akhir: `0ab0d4fae49979f0f4727d500a131a1179488c3927aa05c1e97cf79cc7fbeeb9`.
+- Checksum artifact CI diverifikasi sebelum signing ulang. Percobaan signing
+  pertama terhenti akibat disk penuh; file tidak lengkap dibuang, lalu signing
+  dan verifikasi ulang berhasil setelah arsip sementara dibersihkan.
+- HP tidak terdeteksi lewat ADB. Login/CAPTCHA asli, unduhan Proton nyata,
+  Copy URL Webshare nyata, serta koneksi keluar belum diuji pada HP. Kebijakan
+  layanan atau pembatasan WebView bisa memerlukan browser luar/impor manual.
+
 ## Nama, kredit, Account, tema terang/gelap 0.6.3 — 14 Desember 2026
 
 - Sumber build `7115819d09122c62c3c3cff7564f142627867e3f` berhasil:
