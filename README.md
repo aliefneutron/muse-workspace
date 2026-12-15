@@ -62,6 +62,10 @@ Sesi yang kedaluwarsa atau dicabut tetap memerlukan login ulang.
 
 ## Persyaratan dan batasan
 
+- Login Google Webshare pada 0.6.5 memakai **Google / Chrome**, bukan WebView.
+  Selesaikan login dan Copy URL di dashboard pada browser tersebut, lalu kembali
+  ke aplikasi. Salinan baru diambil setelah kembali; tombol **Ambil URL** tersedia.
+  Sesi browser tidak dipindahkan ke profil WebView. Login email tetap tersedia.
 - Portal otomatis memerlukan WebView dengan MULTI_PROFILE, WEB_MESSAGE_LISTENER,
   dan DOCUMENT_START_SCRIPT. Jika login ditolak layanan, tersedia Browser luar;
   pada browser luar gunakan impor file atau tempel URL secara manual.
@@ -126,6 +130,10 @@ Integrasi memakai library resmi `com.wireguard.android:tunnel:1.0.20260102`
 berlisensi Apache-2.0. Lihat NOTICE. Tidak berafiliasi dengan Proton.
 
 ## Status validasi
+
+Versi 0.6.5 memperbaiki pengalihan/popup Google Webshare melalui Custom Tabs dan
+menambahkan pengambilan URL baru dari clipboard saat kembali. Pengujian tetap
+memisahkan kebijakan navigasi dari pengujian login Google asli di HP.
 
 Versi 0.6.4 menambahkan sinkronisasi Proton dan Webshare. Build Android, 14 tes
 JavaScript, serta 12 tes native lulus; integrasi layanan asli belum diuji di HP.

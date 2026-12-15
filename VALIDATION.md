@@ -1,5 +1,29 @@
 # Hasil pemeriksaan
 
+## Perbaikan Google Webshare 0.6.5 — 15 Desember 2026
+
+- Penyebab pada 0.6.4: popup dimatikan dan navigasi keluar domain dashboard
+  ditolak. Google OAuth juga tidak mendukung embedded WebView; rujukan:
+  https://support.google.com/faqs/answer/12284343?hl=en.
+- Alur diubah menjadi Custom Tabs untuk seluruh sesi Webshare/Google, dengan
+  Chrome diutamakan. Cookie browser tidak dipindahkan ke WebView.
+- Clipboard baru setelah browser dibuka diambil saat jendela aplikasi kembali
+  fokus; clipboard lama tidak otomatis dibaca/diimpor. Tombol Ambil URL disediakan.
+- Build sumber `b04557f4b113c5bec3ddc913069614cfedc5fa2e` berhasil:
+  https://github.com/aliefneutron/muse-workspace/actions/runs/49448253502
+- Empat belas tes JavaScript dan empat belas tes native lulus, termasuk
+  pengenalan Google OAuth dan pemeriksaan waktu salinan clipboard.
+- APK: `Muse-Workspace-0.6.5-Google-Login-Fix-arm64-test.apk`, 72.768.821 byte.
+- SHA-256 akhir: `acce23eba0c9b44039563a6b3dcd291c4354e766c30a609abee6011900010ab0`.
+- Paket tetap `com.aliefneutron.museworkspace.wgtest.bateyes`, versi 0.6.5 (6005),
+  label Muse Workspace, ABI arm64-v8a. Query CustomTabsService/Chrome dan kode
+  pengalihan Google/clipboard terverifikasi di APK.
+- Archive/raw APK CI diverifikasi sebelum penandatanganan lokal. Signature,
+  sertifikat yang sama dengan 0.6.1–0.6.4, dan alignment 16 KiB lulus.
+- Kedua skrip portal yang ada tetap cocok dengan sumbernya.
+- HP tidak terdeteksi lewat ADB. Login Google nyata dan alur kembali dari
+  Chrome/clipboard masih memerlukan pengujian pengguna di perangkat.
+
 ## Proton + Webshare Sync 0.6.4 — verifikasi 15 Desember 2026
 
 - Build sumber `6e05ab8e6cdf477a00113578b43d0193b285d413` berhasil:
