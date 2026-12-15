@@ -85,3 +85,15 @@ agar identik. APK di-align ulang dan ditandatangani dengan kunci debug uji.
   tetap menekan Simpan; kredensial dikirim hanya ke pengelola lokal pemanggil.
 - Clipboard proxy diberi penanda sensitif Android. Salinan email/password/OTP
   biasa tidak diteruskan melalui pengait Webshare.
+
+## Perbaikan login Google Webshare 0.6.5
+
+- Login Google Webshare memakai browser Custom Tabs (Chrome diutamakan), karena
+  OAuth Google tidak didukung di WebView. Seluruh alur Webshare dimulai di sesi
+  browser tersebut; cookie browser tidak disalin ke profil WebView.
+- Popup pengguna dan navigasi ke akun Google dialihkan ke alur browser ini.
+- Setelah Copy URL di browser dan kembali ke aplikasi, clipboard baru divalidasi
+  lalu diteruskan ke draft proxy slot. Clipboard lama tidak otomatis diimpor.
+- Tombol Ambil URL disediakan untuk mengambil salinan secara eksplisit. Login
+  email dan penangkapan Copy URL pada WebView tetap tersedia.
+- Pesan kesalahan jaringan/sertifikat tidak ditimpa oleh pesan halaman selesai.

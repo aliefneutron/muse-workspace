@@ -6,6 +6,9 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.os.PersistableBundle
+import android.os.Build
+import android.os.Message
+import android.graphics.Bitmap
 import androidx.appcompat.app.AlertDialog
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -32,6 +35,8 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
@@ -52,6 +57,8 @@ open class WorkspaceProtonActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private var importing = false
     private var proxyChooserShowing = false
+    private var externalWebshareStartedAt = 0L
+    private var pageFailed = false
     private val portalLabel get() = if (webshare) "Webshare" else "Proton"
     private val navigation = mutableListOf<Button>()
 
@@ -89,10 +96,12 @@ open class WorkspaceProtonActivity : AppCompatActivity() {
             }
             root.addView(line)
         }
-        if (webshare) row("Dashboard / Proxy List" to { browser?.loadUrl(portalHome) })
+        if (webshare) row("Login email" to { externalWebshareStartedAt = 0; browser?.loadUrl(portalHome) },
+            "Google / Chrome" to { openWebshareInBrowser() })
         else row("Login / Konfigurasi" to { browser?.loadUrl(portalHome) },
             "Daftar Gratis" to { browser?.loadUrl(WorkspaceProtonPolicy.SIGNUP) })
-        row("Kembali" to { goBack() }, "Browser luar" to {
+        if (webshare) row("Kembali" to { goBack() }, "Ambil URL" to { importBrowserClipboard(false) }, "Selesai" to { finish() })
+        else row("Kembali" to { goBack() }, "Browser luar" to {
             status.text = "Untuk browser luar, gunakan impor file atau tempel proxy secara manual setelah selesai."
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(portalHome))) }
         }, "Selesai" to { finish() })
@@ -123,7 +132,7 @@ open class WorkspaceProtonActivity : AppCompatActivity() {
                 allowFileAccess = false
                 allowContentAccess = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                setSupportMultipleWindows(false)
+                setSupportMultipleWindows(webshare)
                 javaScriptCanOpenWindowsAutomatically = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
@@ -140,6 +149,12 @@ open class WorkspaceProtonActivity : AppCompatActivity() {
             view.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(web: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return false
+                    if (webshare && WorkspaceWebsharePolicy.isGoogleAuthPage(request.url.toString())) {
+                        web.stopLoading()
+                        progress.visibility = View.GONE
+                        openWebshareInBrowser()
+                        return true
+                    }
                     if (accountPage(request.url.toString())) return false
                     if (request.url.scheme == "https" && request.url.host in setOf("proton.me", "www.proton.me", "protonvpn.com", "www.protonvpn.com", "webshare.io", "www.webshare.io")) {
                         runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
@@ -149,17 +164,30 @@ open class WorkspaceProtonActivity : AppCompatActivity() {
                     return true
                 }
                 override fun onPageFinished(web: WebView, url: String?) {
-                    if (!importing) status.text = if (webshare) "Halaman resmi Webshare. Pilih Proxy List → Copy URL HTTP/SOCKS5. URL masuk otomatis ke pengaturan akun; tekan Simpan untuk memakai." else "Halaman resmi Proton. Login → Downloads → WireGuard → Create → Download. File .conf langsung diimpor."
+                    if (!importing && !pageFailed && externalWebshareStartedAt == 0L) status.text = if (webshare) "Login Google: pilih Google / Chrome. Login email tetap tersedia di sini. Copy URL proxy akan masuk ke pengaturan akun; tekan Simpan untuk memakai." else "Halaman resmi Proton. Login → Downloads → WireGuard → Create → Download. File .conf langsung diimpor."
+                }
+                override fun onPageStarted(web: WebView, url: String?, favicon: Bitmap?) {
+                    pageFailed = false
                 }
                 override fun onReceivedSslError(web: WebView, handler: SslErrorHandler, error: SslError) {
                     handler.cancel()
+                    pageFailed = true
+                    progress.visibility = View.GONE
                     status.text = "Sertifikat halaman tidak valid. Periksa tanggal HP dan jaringan, lalu coba lagi."
                 }
                 override fun onReceivedError(web: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (request.isForMainFrame) status.text = "Halaman $portalLabel gagal dimuat. Periksa internet lalu buka dashboard lagi."
+                    if (request.isForMainFrame) {
+                        pageFailed = true
+                        progress.visibility = View.GONE
+                        status.text = "Halaman $portalLabel gagal dimuat. Periksa internet lalu buka dashboard lagi."
+                    }
                 }
             }
             view.webChromeClient = object : WebChromeClient() {
+                override fun onCreateWindow(web: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
+                    if (webshare && isUserGesture) openWebshareInBrowser()
+                    return false
+                }
                 override fun onProgressChanged(web: WebView, value: Int) { progress.progress = value; progress.visibility = if (value < 100) View.VISIBLE else View.GONE }
                 override fun onPermissionRequest(request: PermissionRequest) { request.deny() }
             }
@@ -178,10 +206,58 @@ open class WorkspaceProtonActivity : AppCompatActivity() {
                 view.evaluateJavascript("window.__workspaceCaptureDownload && window.__workspaceCaptureDownload($safeUrl, $safeName);", null)
             }
             root.addView(view, LinearLayout.LayoutParams(-1, 0, 1f))
-            status.text = if (webshare) "Login Webshare, pilih Proxy List dan Copy URL proxy. Pembelian paket tetap dilakukan sendiri." else "Login akun Proton yang sudah ada, atau pilih Daftar Gratis."
+            status.text = if (webshare) "Untuk akun Google, pilih Google / Chrome. Setelah Copy URL di browser, kembali ke aplikasi ini. Pembelian paket dilakukan sendiri." else "Login akun Proton yang sudah ada, atau pilih Daftar Gratis."
             view.loadUrl(portalHome)
         } catch (_: Exception) {
             status.text = "Browser $portalLabel tidak dapat disiapkan. Perbarui Android System WebView dan coba lagi."
+        }
+    }
+
+    private fun openWebshareInBrowser() {
+        externalWebshareStartedAt = System.currentTimeMillis()
+        status.text = "Selesaikan login Google di browser, buka Proxy List → Copy URL, lalu kembali ke Muse Workspace. URL baru akan diambil; tombol Ambil URL juga tersedia."
+        try {
+            // Start the full Webshare flow in one browser session. OAuth cookies
+            // from Chrome cannot be transferred to the isolated embedded profile.
+            val intent = CustomTabsIntent.Builder().setShowTitle(true).build()
+            val provider = CustomTabsClient.getPackageName(this,
+                listOf("com.android.chrome", "org.mozilla.firefox", "com.microsoft.emmx"), true)
+            if (provider != null) intent.intent.setPackage(provider)
+            intent.launchUrl(this, Uri.parse(WorkspaceWebsharePolicy.ORIGIN))
+        } catch (_: Exception) {
+            externalWebshareStartedAt = 0
+            status.text = "Browser login tidak dapat dibuka. Pasang/aktifkan Chrome atau gunakan login email."
+        }
+    }
+
+    private fun importBrowserClipboard(automatic: Boolean) {
+        if (!webshare || isFinishing || proxyChooserShowing) return
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        if (automatic) {
+            if (externalWebshareStartedAt == 0L || Build.VERSION.SDK_INT < 26) return
+            val copiedAt = runCatching { clipboard.primaryClipDescription?.timestamp }.getOrNull() ?: return
+            if (!WorkspaceWebsharePolicy.copiedAfterBrowserLaunch(externalWebshareStartedAt, copiedAt)) return
+        }
+        val raw = runCatching { clipboard.primaryClip?.getItemAt(0)?.text?.toString() }.getOrNull()
+        if (raw.isNullOrBlank() || raw.length > 8192) {
+            if (!automatic) status.text = "Copy URL proxy dari Webshare di browser terlebih dahulu."
+            return
+        }
+        try {
+            WorkspaceWebsharePolicy.proxies(raw)
+            externalWebshareStartedAt = 0
+            handleWebshareMessage(JSONObject().put("kind", "proxy").put("text", raw).toString())
+        } catch (_: Exception) {
+            if (!automatic) status.text = "Clipboard bukan URL proxy. Pilih Proxy List → Copy URL, lalu Ambil URL lagi."
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && webshare && ::status.isInitialized && externalWebshareStartedAt > 0) {
+            window.decorView.post {
+                if (hasWindowFocus() && !isFinishing) importBrowserClipboard(true)
+            }
         }
     }
 

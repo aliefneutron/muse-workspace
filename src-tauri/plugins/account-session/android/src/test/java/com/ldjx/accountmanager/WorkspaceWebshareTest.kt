@@ -5,6 +5,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WorkspaceWebshareTest {
+    @Test fun identifiesGoogleOAuthWithoutTrustingLookalikeDomains() {
+        assertTrue(WorkspaceWebsharePolicy.isGoogleAuthPage("https://accounts.google.com/o/oauth2/v2/auth?client_id=test-only"))
+        listOf("http://accounts.google.com", "https://accounts.google.com.evil.test", "https://evil.test@accounts.google.com", "https://accounts.google.com:444", "https://dashboard.webshare.io").forEach {
+            assertFalse(WorkspaceWebsharePolicy.isGoogleAuthPage(it))
+        }
+    }
+    @Test fun automaticClipboardImportRequiresANewCopyAfterBrowserLaunch() {
+        assertFalse(WorkspaceWebsharePolicy.copiedAfterBrowserLaunch(0, 2000))
+        assertFalse(WorkspaceWebsharePolicy.copiedAfterBrowserLaunch(2000, 1000))
+        assertFalse(WorkspaceWebsharePolicy.copiedAfterBrowserLaunch(2000, 2000))
+        assertTrue(WorkspaceWebsharePolicy.copiedAfterBrowserLaunch(2000, 2001))
+    }
     @Test fun requiresExactDashboardOrigin() {
         assertTrue(WorkspaceWebsharePolicy.isOrigin("https://dashboard.webshare.io"))
         assertTrue(WorkspaceWebsharePolicy.isPage("https://dashboard.webshare.io/proxy/list"))

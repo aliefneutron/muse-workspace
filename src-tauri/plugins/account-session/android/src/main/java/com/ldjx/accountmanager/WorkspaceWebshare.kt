@@ -14,6 +14,13 @@ internal object WorkspaceWebsharePolicy {
         isPage(raw) && uri.rawQuery == null && uri.rawFragment == null && (uri.path.isNullOrEmpty() || uri.path == "/")
     } catch (_: Exception) { false }
 
+    fun isGoogleAuthPage(raw: String): Boolean = try {
+        val uri = URI(raw)
+        uri.scheme == "https" && uri.host == "accounts.google.com" && uri.userInfo == null && (uri.port == -1 || uri.port == 443)
+    } catch (_: Exception) { false }
+
+    fun copiedAfterBrowserLaunch(launchedAt: Long, copiedAt: Long) = launchedAt > 0 && copiedAt > launchedAt
+
     /** One copied URL or a small proxy list. Never returns a password in errors. */
     fun proxies(text: String): List<String> {
         require(text.length <= 8192)
